@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Requester Dashboard | RMMC-MI Maintenance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#8a4cfc",
+                    "inverse-on-surface": "#eaf1ff",
+                    "outline": "#76777d",
+                    "primary-fixed": "#dae2fd",
+                    "tertiary-fixed-dim": "#dec29a",
+                    "on-tertiary-container": "#98805d",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "tertiary": "#000000",
+                    "primary-container": "#131b2e",
+                    "on-primary-container": "#7c839b",
+                    "surface-dim": "#cbdbf5",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#45464d",
+                    "on-secondary-container": "#fffbff",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#0b1c30",
+                    "on-background": "#0b1c30",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#5a00c6",
+                    "on-tertiary-fixed": "#271901",
+                    "background": "#f8f9ff",
+                    "surface-container": "#e5eeff",
+                    "on-error": "#ffffff",
+                    "surface-variant": "#d3e4fe",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#213145",
+                    "surface-container-low": "#eff4ff",
+                    "tertiary-container": "#271901",
+                    "primary-fixed-dim": "#bec6e0",
+                    "secondary-fixed": "#eaddff",
+                    "secondary": "#712ae2",
+                    "tertiary-fixed": "#fcdeb5",
+                    "inverse-primary": "#bec6e0",
+                    "on-primary-fixed": "#131b2e",
+                    "secondary-fixed-dim": "#d2bbff",
+                    "outline-variant": "#c6c6cd",
+                    "surface-bright": "#f8f9ff",
+                    "on-secondary-fixed": "#25005a",
+                    "surface-container-high": "#dce9ff",
+                    "on-tertiary-fixed-variant": "#574425",
+                    "primary": "#000000",
+                    "surface-container-highest": "#d3e4fe",
+                    "surface": "#f8f9ff",
+                    "surface-tint": "#565e74",
+                    "error": "#ba1a1a",
+                    "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "lg": "24px",
+                    "md": "16px",
+                    "xl": "40px",
+                    "gutter": "24px",
+                    "base": "4px",
+                    "xs": "4px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "mono-label": ["JetBrains Mono"],
+                    "body-sm": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "mono-label": ["13px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #f8f9ff;
+            color: #0b1c30;
+        }
+        .ai-border {
+            border-left: 4px solid #712ae2;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c6c6cd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant z-50 p-md gap-base overflow-y-auto" id="SideNavBar">
+<div class="flex items-center gap-sm mb-lg">
+<div class="w-10 h-10 bg-primary flex items-center justify-center rounded-lg">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">corporate_fare</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-black text-primary">RMMC-MI</h1>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Facility Management</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-md px-md py-sm bg-primary-container text-on-primary-container font-bold rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">report_problem</span>
+<span class="font-label-md text-label-md">Report an Issue</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">qr_code_scanner</span>
+<span class="font-label-md text-label-md">Scan QR</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-md text-label-md">My Tickets</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">mail</span>
+<span class="font-label-md text-label-md">Messages</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">notifications</span>
+<span class="font-label-md text-label-md">Notifications</span>
+</a>
+</nav>
+<div class="mt-auto pt-md border-t border-outline-variant space-y-1">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-md text-label-md">Profile</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-error hover:bg-error-container rounded-lg transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="md:ml-64 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center px-lg py-sm w-full sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant" id="TopNavBar">
+<div class="flex items-center gap-md">
+<button class="md:hidden p-sm hover:bg-surface-container-low transition-colors rounded-lg">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="hidden md:flex bg-surface-container-low rounded-full px-md py-xs items-center gap-sm border border-outline-variant w-80">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-full" placeholder="Search tickets, assets..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="hidden lg:flex items-center gap-sm px-md py-sm bg-primary text-white rounded-lg font-bold transition-colors hover:bg-primary-container hover:text-on-primary-container active:opacity-80">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+<span class="font-label-md text-label-md">Create Ticket</span>
+</button>
+<div class="flex items-center gap-sm text-on-surface-variant">
+<button class="p-sm hover:bg-surface-container-low transition-colors rounded-lg relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-sm hover:bg-surface-container-low transition-colors rounded-lg">
+<span class="material-symbols-outlined">apps</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant cursor-pointer">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a facility requester, a man in a modern polo shirt with a friendly and trustworthy expression. The lighting is soft and corporate, set against a clean, out-of-focus office background with neutral gray and white tones, reflecting a clean and professional maintenance system aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB54J4UAlqaFWRIOG_6BvmJ6TzvirfWvFPlHrcYXOHrjXUMoIvkCu9SvDyCJ15GVzZOQlp9QKqA5RDM629opFowAAgyzhI4kl5ZroZuPhdVspRr5Hk9LJU1wZe6GgFRSTAT4YFM-Xm7lnXH0E7fdtVL5V1q8cVy4ENDPstGupxDgKxJOSAZ2P_eVk57dspRlHd9LnEgnrIeLesCVd_5jJXwF1BGSrB3vRjzIzrjj5sw-ycjJoNUEarCLg"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<section class="p-lg max-w-container-max mx-auto w-full space-y-lg">
+<!-- Greeting & AI Alert -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-surface">Welcome back, Marcus</h2>
+<p class="text-on-surface-variant">Main Campus | Floor 4, Suite 402</p>
+</div>
+<div class="flex gap-sm">
+<button class="flex items-center gap-sm px-xl py-md bg-secondary text-white rounded-xl font-bold transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-secondary/20">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">qr_code_scanner</span>
+<span>Scan QR</span>
+</button>
+<button class="flex items-center gap-sm px-xl py-md bg-primary text-white rounded-xl font-bold transition-all hover:bg-on-surface-variant active:scale-95 shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">report_problem</span>
+<span>Report Issue</span>
+</button>
+</div>
+</div>
+<!-- AI Insight Banner -->
+<div class="ai-border bg-surface-container-low p-md rounded-lg flex items-center gap-md border border-outline-variant">
+<div class="w-10 h-10 bg-secondary-container/10 flex items-center justify-center rounded-full">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-secondary font-bold">PREDICTIVE INSIGHT</p>
+<p class="text-body-sm text-on-surface-variant">Based on recent reports, HVAC maintenance in your zone is scheduled for next Tuesday. No action required.</p>
+</div>
+</div>
+<!-- Statistics Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col gap-sm">
+<span class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">Total Requests</span>
+<div class="flex items-end justify-between">
+<span class="font-display-lg text-display-lg">24</span>
+<div class="flex items-center text-primary bg-primary-fixed px-sm py-xs rounded text-xs font-bold">
+<span class="material-symbols-outlined text-sm">trending_up</span> 12%
+                        </div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col gap-sm">
+<span class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">Pending</span>
+<div class="flex items-end justify-between">
+<span class="font-display-lg text-display-lg text-error">03</span>
+<span class="material-symbols-outlined text-outline-variant">pending_actions</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col gap-sm">
+<span class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">Ongoing</span>
+<div class="flex items-end justify-between">
+<span class="font-display-lg text-display-lg text-secondary">08</span>
+<span class="material-symbols-outlined text-outline-variant">engineering</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col gap-sm">
+<span class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">Completed</span>
+<div class="flex items-end justify-between">
+<span class="font-display-lg text-display-lg text-on-surface">13</span>
+<span class="material-symbols-outlined text-outline-variant" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+</div>
+<!-- Main Dashboard Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Recent Tickets Table -->
+<div class="lg:col-span-2 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="bg-surface-container-low p-md border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-headline-sm text-headline-sm">My Tickets</h3>
+<button class="text-primary font-label-md text-label-md hover:underline">View All</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md border-b border-outline-variant">
+<th class="px-md py-sm">ID</th>
+<th class="px-md py-sm">Issue / Asset</th>
+<th class="px-md py-sm">Status</th>
+<th class="px-md py-sm">Reported</th>
+<th class="px-md py-sm">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-md py-md font-mono-label text-mono-label">#TKT-8291</td>
+<td class="px-md py-md">
+<div class="font-bold">Water Leak - Restroom</div>
+<div class="text-xs text-on-surface-variant">North Wing, Floor 2</div>
+</td>
+<td class="px-md py-md">
+<span class="bg-error-container text-on-error-container text-[10px] font-black uppercase px-sm py-base rounded">Urgent</span>
+</td>
+<td class="px-md py-md text-on-surface-variant text-sm">2 hours ago</td>
+<td class="px-md py-md">
+<button class="p-sm hover:bg-surface-variant rounded transition-all active:scale-90">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-md py-md font-mono-label text-mono-label">#TKT-8245</td>
+<td class="px-md py-md">
+<div class="font-bold">Broken Light Fixture</div>
+<div class="text-xs text-on-surface-variant">Office 402B</div>
+</td>
+<td class="px-md py-md">
+<span class="bg-secondary-container text-white text-[10px] font-black uppercase px-sm py-base rounded">In-Progress</span>
+</td>
+<td class="px-md py-md text-on-surface-variant text-sm">Yesterday</td>
+<td class="px-md py-md">
+<button class="p-sm hover:bg-surface-variant rounded transition-all active:scale-90">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-md py-md font-mono-label text-mono-label">#TKT-8102</td>
+<td class="px-md py-md">
+<div class="font-bold">AC Not Cooling</div>
+<div class="text-xs text-on-surface-variant">Conference Room A</div>
+</td>
+<td class="px-md py-md">
+<span class="bg-surface-container-highest text-on-surface-variant text-[10px] font-black uppercase px-sm py-base rounded">Completed</span>
+</td>
+<td class="px-md py-md text-on-surface-variant text-sm">3 days ago</td>
+<td class="px-md py-md">
+<button class="p-sm hover:bg-surface-variant rounded transition-all active:scale-90">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right Column: Quick Actions & Notifications -->
+<div class="space-y-lg">
+<!-- Quick Map/Location -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden h-64 relative group">
+<div class="w-full h-full bg-cover bg-center" data-location="Chicago" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAVGNfYpkrHlFvJp5nMXKkbpgzjVqng8rNUHmqFcFxtaJY3NiazrZebyMBWNahFkC6g8BEMCw8IA6-Y5IwybD9zX9a9bdkHz-pmEzwGtkcf8xo7gU-N82n_0fZu9-kp1mKjY41rY1lCUiESdmKynuMx2Rlqg6Nlw0QEvBUFOD9vFHgUlvh-3dix6ri44tE-U4fgwW46uHxW2G0yBdBZK4oQOUbicTDl9EuIp-UkgZcdaPXTLiP9sbX2HQ')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-md">
+<span class="text-white font-bold">Campus Map</span>
+<span class="text-white/80 text-xs">Viewing: North Science Wing</span>
+</div>
+<button class="absolute top-md right-md bg-white p-sm rounded-full shadow hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary">my_location</span>
+</button>
+</div>
+<!-- Pinned Messages -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl flex flex-col">
+<div class="bg-surface-container-low p-md border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-headline-sm text-headline-sm">Messages</h3>
+<button class="p-xs hover:bg-surface-variant rounded">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<div class="p-md space-y-md">
+<div class="flex gap-md group cursor-pointer">
+<div class="w-10 h-10 rounded-full bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A portrait of a maintenance engineer in a professional gray work uniform. He has a focused and helpful expression. The image should be clean, high-resolution, with a blurred industrial workshop background that uses a cool color palette of blues and grays, fitting a high-end corporate facility management UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrMUzrWmLrhr3wLi0qZztSnC0K2HJkBrBorwjwE7Jxxo_3I-jSCMAAyuyFzCzpyk0mOKokeeTpNieGAYuOg4xvz2DjO99y7TIo4wBHjcTB0-4ngnMU4sj1ta1lkHctcFw5PcIAI5gTVdc1n5goveadUNW5XGGbgMiOfK2jxoBeHvZ13-97Mae4148Med123OOZHTO3vWyE8xXIHyQTwto83dGiIYf_JG6ew2g8CZckyEMBWpdmFNMoiA"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<span class="font-bold text-sm">Tech Support (John)</span>
+<span class="text-[10px] text-on-surface-variant">10m ago</span>
+</div>
+<p class="text-xs text-on-surface-variant line-clamp-1">I've assigned the HVAC tech to Floor 4. They'll be there shortly...</p>
+</div>
+</div>
+<div class="flex gap-md group cursor-pointer opacity-60">
+<div class="w-10 h-10 rounded-full bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A professional female office administrator wearing a navy blue blazer, looking directly at the camera with a confident smile. The background is a modern, brightly lit office corridor with sleek glass partitions, reflecting a clean and professional corporate aesthetic with soft white and light blue tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUByYVet1lcFAtipZY2PacX0vB96DnPwZc09tOz4mZMFkhXuLh2zw5fM2xKtch_ZomUyGIR7HhzAVtTfpj9Sp6DFxrwL01S_lfMM5WXPp6AHMB3OrtjB3ACcR93q2DZ2njgEIHZM94xRxahvwqT5HOmGmscZcNdujvqClCf-IkypvFcj7oQugVrbWh40Z8RJWsa9YsNOiiUp4BxsFdD_371YVwvKMKLuqO3MIzR7rKSVqAXj-I5wIJrA"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<span class="font-bold text-sm">Admin Sarah</span>
+<span class="text-[10px] text-on-surface-variant">1h ago</span>
+</div>
+<p class="text-xs text-on-surface-variant line-clamp-1">Your request #TKT-8102 has been closed. Please rate the service...</p>
+</div>
+</div>
+</div>
+<div class="p-md bg-surface-container-low/50 border-t border-outline-variant">
+<button class="w-full py-sm bg-outline-variant/20 rounded-lg text-sm font-bold hover:bg-outline-variant/30 transition-colors">Go to Inbox</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer / Mobile Nav -->
+<footer class="mt-auto md:hidden bg-surface-container-lowest border-t border-outline-variant py-sm px-lg flex justify-around items-center sticky bottom-0 z-50">
+<button class="flex flex-col items-center gap-xs text-primary font-bold">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-[10px]">Home</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined">qr_code_scanner</span>
+<span class="text-[10px]">Scan</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="text-[10px]">Report</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined">mail</span>
+<span class="text-[10px]">Inbox</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px]">Profile</span>
+</button>
+</footer>
+</main>
+<!-- Simple Interactivity -->
+<script>
+        // Toggle mobile sidebar if needed
+        document.querySelector('[class*="md:hidden p-sm"]').addEventListener('click', () => {
+            const sidebar = document.getElementById('SideNavBar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('flex');
+            sidebar.classList.toggle('w-full');
+        });
+
+        // Search bar focus effect
+        const searchInput = document.querySelector('input[type="text"]');
+        const searchContainer = searchInput.parentElement;
+        searchInput.addEventListener('focus', () => {
+            searchContainer.classList.add('border-primary');
+            searchContainer.classList.remove('border-outline-variant');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchContainer.classList.remove('border-primary');
+            searchContainer.classList.add('border-outline-variant');
+        });
+    </script>
+</body></html>

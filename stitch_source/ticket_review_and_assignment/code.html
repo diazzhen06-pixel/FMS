@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ticket Review &amp; Technician Assignment | RMMC-MI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#8a4cfc",
+                    "inverse-on-surface": "#eaf1ff",
+                    "outline": "#76777d",
+                    "primary-fixed": "#dae2fd",
+                    "tertiary-fixed-dim": "#dec29a",
+                    "on-tertiary-container": "#98805d",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "tertiary": "#000000",
+                    "primary-container": "#131b2e",
+                    "on-primary-container": "#7c839b",
+                    "surface-dim": "#cbdbf5",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#45464d",
+                    "on-secondary-container": "#fffbff",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#0b1c30",
+                    "on-background": "#0b1c30",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#5a00c6",
+                    "on-tertiary-fixed": "#271901",
+                    "background": "#f8f9ff",
+                    "surface-container": "#e5eeff",
+                    "on-error": "#ffffff",
+                    "surface-variant": "#d3e4fe",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#213145",
+                    "surface-container-low": "#eff4ff",
+                    "tertiary-container": "#271901",
+                    "primary-fixed-dim": "#bec6e0",
+                    "secondary-fixed": "#eaddff",
+                    "secondary": "#712ae2",
+                    "tertiary-fixed": "#fcdeb5",
+                    "inverse-primary": "#bec6e0",
+                    "on-primary-fixed": "#131b2e",
+                    "secondary-fixed-dim": "#d2bbff",
+                    "outline-variant": "#c6c6cd",
+                    "surface-bright": "#f8f9ff",
+                    "on-secondary-fixed": "#25005a",
+                    "surface-container-high": "#dce9ff",
+                    "on-tertiary-fixed-variant": "#574425",
+                    "primary": "#000000",
+                    "surface-container-highest": "#d3e4fe",
+                    "surface": "#f8f9ff",
+                    "surface-tint": "#565e74",
+                    "error": "#ba1a1a",
+                    "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "lg": "24px",
+                    "md": "16px",
+                    "xl": "40px",
+                    "gutter": "24px",
+                    "base": "4px",
+                    "xs": "4px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "mono-label": ["JetBrains Mono"],
+                    "body-sm": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "mono-label": ["13px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .ai-border-glow {
+            border-left: 4px solid #712ae2;
+            background-color: rgba(113, 42, 226, 0.02);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md overflow-hidden">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center px-lg py-sm w-full sticky top-0 z-50 bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<span class="font-headline-sm text-headline-sm font-bold text-primary">RMMC-MI Maintenance</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="flex items-center gap-sm px-md py-sm bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined">add</span> Create Ticket
+            </button>
+<div class="flex gap-sm">
+<button class="p-sm text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-full material-symbols-outlined">notifications</button>
+<button class="p-sm text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-full material-symbols-outlined">apps</button>
+<button class="p-sm text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-full material-symbols-outlined">account_circle</button>
+</div>
+</div>
+</header>
+<div class="flex h-[calc(100vh-64px)] overflow-hidden">
+<!-- SideNavBar -->
+<aside class="flex flex-col h-full w-64 bg-surface-container-low border-r border-outline-variant p-md gap-base overflow-y-auto shrink-0">
+<div class="mb-lg">
+<div class="flex items-center gap-sm mb-base">
+<div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold">R</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm font-black text-primary leading-tight">RMMC-MI</h2>
+<p class="font-label-md text-label-md text-on-surface-variant">Facility Management</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-base">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">dashboard</span> Dashboard
+                </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">inventory_2</span> Asset Registry
+                </a>
+<a class="flex items-center gap-md px-md py-sm bg-primary-container text-on-primary-container font-bold rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">assignment</span> Work Orders
+                </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">rebase_edit</span> Inventory
+                </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">psychology</span> Predictive AI
+                </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">assessment</span> Reports
+                </a>
+</nav>
+<div class="mt-auto pt-md border-t border-outline-variant flex flex-col gap-base">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">settings</span> Settings
+                </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">help</span> Support
+                </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto">
+<div class="max-w-[1440px] mx-auto p-lg">
+<!-- Breadcrumbs & Header -->
+<div class="mb-lg flex justify-between items-end">
+<div>
+<div class="flex items-center gap-xs text-on-surface-variant font-label-md text-label-md mb-base">
+<span>Work Orders</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Pending Review</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">WO-9421-B</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface">Ticket Review &amp; Assignment</h1>
+</div>
+<div class="flex gap-md">
+<button class="px-md py-sm border border-outline text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container-low transition-all">
+                            Reject Report
+                        </button>
+<button class="px-md py-sm border border-outline text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container-low transition-all">
+                            Request more information
+                        </button>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-lg">
+<!-- Left Column: Details & Asset Context -->
+<div class="col-span-12 lg:col-span-8 space-y-lg">
+<!-- Original Ticket Details Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="bg-surface-container-low px-md py-sm border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-headline-sm text-headline-sm">Ticket Details</h3>
+<span class="bg-primary text-on-primary px-sm py-xs rounded text-mono-label font-mono-label">#9421-B</span>
+</div>
+<div class="p-lg grid grid-cols-2 gap-xl">
+<div class="space-y-md">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-base">Issue Description</p>
+<p class="text-body-md">Water leakage reported beneath the basin. Noted moderate dripping when faucet is active. Possible seal degradation or trap misalignment.</p>
+</div>
+<div class="flex gap-lg">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-base">Reported By</p>
+<p class="text-body-md font-medium">Dr. Elena Vance</p>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-base">Location</p>
+<p class="text-body-md font-medium">Lab Wing, Room 402</p>
+</div>
+</div>
+</div>
+<div class="relative group h-full">
+<div class="h-40 rounded-lg overflow-hidden bg-surface-variant relative cursor-zoom-in">
+<img class="w-full h-full object-cover grayscale-[20%] group-hover:scale-110 transition-transform duration-500" data-alt="A high-quality clinical photograph of a white ceramic laboratory sink showing a slight hairline fracture and visible water stains around the drain assembly. The lighting is bright and sterile, characteristic of a professional medical or scientific research facility, emphasizing the utilitarian corporate modern aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc9OD_UfefdsfnkypmKGgYS2WcD4xbQJtzzowx8Hm8lJQ3-n6PsKgwFkJGNQINFu-KAy6czi2K2DrpIth-1rUbJVQOjJVs-eBf87Y7HRHFXx3bRkwEHolWu7Cj_Yfkhlun6LPa1Hv0c1bY3Jgn_leabDV6iAiUIU5tXeOMz3N7Tb-jtT9A1g0Hp8j5HgcI3friU9ZU8VPbJJad3qE4S4xCPskpqMd41mfm4uLWnIQfIT7xK-bfIwiIWQ"/>
+<div class="absolute bottom-2 right-2 bg-on-surface/80 text-on-primary px-sm py-xs rounded text-mono-label font-mono-label flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">photo_camera</span> 1/3
+                                        </div>
+</div>
+</div>
+</div>
+</section>
+<!-- Asset Context Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex gap-lg items-center">
+<div class="w-20 h-20 rounded-lg border border-outline-variant bg-white flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[40px] text-on-surface-variant">faucet</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-sm mb-xs">
+<h4 class="font-headline-sm text-headline-sm">Ceramic Sink</h4>
+<span class="bg-surface-variant text-on-surface-variant px-sm py-xs rounded-full text-label-md font-label-md">ASSET-PLUMB-402</span>
+</div>
+<p class="text-body-sm text-on-surface-variant">Manufacturer: Kohler Professional | Model: K-12781 | Installed: 2019-05-12</p>
+<div class="mt-sm flex gap-md">
+<a class="text-primary text-label-md font-bold flex items-center gap-xs hover:underline" href="#">
+<span class="material-symbols-outlined text-[16px]">history</span> View maintenance history
+                                    </a>
+<a class="text-primary text-label-md font-bold flex items-center gap-xs hover:underline" href="#">
+<span class="material-symbols-outlined text-[16px]">description</span> View technical manual
+                                    </a>
+</div>
+</div>
+</section>
+<!-- AI Assessment Card -->
+<section class="ai-border-glow rounded-xl p-lg space-y-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<h3 class="font-headline-sm text-headline-sm text-secondary">AI Diagnostic Verification</h3>
+</div>
+<span class="text-secondary font-mono-label text-mono-label">Confidence: 94.2%</span>
+</div>
+<p class="text-body-md">Based on image analysis and ticket history, the system suggests a <strong>Level 2 Plumber</strong> is required to replace a faulty <strong>P-Trap seal</strong>. Failure to address within 24 hours may result in minor flooring damage.</p>
+<div class="grid grid-cols-3 gap-md">
+<div class="bg-white border border-outline-variant p-md rounded-lg cursor-pointer hover:border-secondary transition-all">
+<p class="text-label-md text-on-surface-variant mb-base">Category</p>
+<select class="w-full bg-transparent border-0 p-0 font-bold focus:ring-0">
+<option>Plumbing</option>
+<option>Electrical</option>
+<option>HVAC</option>
+</select>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded-lg cursor-pointer hover:border-secondary transition-all">
+<p class="text-label-md text-on-surface-variant mb-base">Severity</p>
+<select class="w-full bg-transparent border-0 p-0 font-bold focus:ring-0">
+<option>Moderate</option>
+<option>Low</option>
+<option>Critical</option>
+</select>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded-lg cursor-pointer hover:border-secondary transition-all">
+<p class="text-label-md text-on-surface-variant mb-base">Priority</p>
+<select class="w-full bg-transparent border-0 p-0 font-bold focus:ring-0">
+<option>Normal (48h)</option>
+<option>Urgent (4h)</option>
+<option>Standard (1w)</option>
+</select>
+</div>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded-lg">
+<p class="text-label-md text-on-surface-variant mb-base">Routing: Responsible Office</p>
+<select class="w-full bg-transparent border-0 p-0 font-bold focus:ring-0">
+<option>Main Campus Facilities Unit</option>
+<option>Laboratory Specialized Maintenance</option>
+<option>External Contractor (Priority)</option>
+</select>
+</div>
+</section>
+</div>
+<!-- Right Column: Technician Assignment & Action -->
+<div class="col-span-12 lg:col-span-4 space-y-lg">
+<!-- Technician Selection Module -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden sticky top-xl">
+<div class="bg-surface-container-low px-md py-sm border-b border-outline-variant">
+<h3 class="font-headline-sm text-headline-sm">Technician Selection</h3>
+</div>
+<div class="p-md space-y-md">
+<p class="font-label-md text-label-md text-on-surface-variant">RECOMMENDED BASED ON SKILL (L2 PLUMBER)</p>
+<div class="space-y-sm">
+<!-- Technician Card -->
+<div class="p-md border-2 border-primary bg-primary-container/10 rounded-lg cursor-pointer flex gap-md relative">
+<div class="absolute top-2 right-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-primary">
+<img class="w-full h-full object-cover" data-alt="Professional headshot of a mature technician wearing a dark blue facility management uniform. The background is a clean, neutral gray workshop setting. The person exudes competence and professional reliability, fitting a corporate modern maintenance interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD55eNXkEz6JGXC_6R9Es7uACLnnZRByLuo3P0Hrl85PMguimbkL-PhVzr65pDZxVd2rMbE3JZkMEJAx_DcyHhrSQk-iHiq9YIsEkMgwTdytU1BuEudVtAH1b16rYCcMGAjPBBdXnIB7P2QvxI1HByGo8P6c_ZdTZ0aMz0n_a2dNGjKBLHYGqynLEIMh25j84h_EeD0xI-fIMv9XUCIz0tDWiG5NPUbusMzaXEHLLctqTwJJ_clA-GSNg"/>
+</div>
+<div class="flex-1">
+<h5 class="font-bold text-on-surface">Marcus Thorne</h5>
+<p class="text-label-md text-on-surface-variant">L2 Plumber • Exp. 12y</p>
+<div class="mt-base flex items-center gap-sm">
+<div class="flex-1 h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary w-1/4"></div>
+</div>
+<span class="text-mono-label font-mono-label">25% Load</span>
+</div>
+</div>
+</div>
+<!-- Technician Card -->
+<div class="p-md border border-outline-variant hover:bg-surface-container-low rounded-lg cursor-pointer flex gap-md transition-all group">
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Professional headshot of a younger technician with a friendly expression, wearing a high-visibility branded polo shirt. The lighting is soft and corporate, set against a blurred office or facility background. The aesthetic is clean and modern." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqPLBUliJHWbcCnao235AOWoyUJkCuxHw6tgXgqfxwzLPmNgeejcZU8gxoQ9NxsdDSoPEz8Gz7iS_MIHhAOx24h3uH1ommjaqCw8l0nslCwdV1OLWgHnwZC35sSEAgL-ydAGDdyBMdHJAyQeLF-IxvX6vP3WKN9gqIGA5tTnyRdy9Lk4zeOyhZDQ8pnSQX9S5SOG3jIKl5e9qD7GUu_t2xKxx61kn1X7rTKZf90YkjpHTTeLrfvHOvfA"/>
+</div>
+<div class="flex-1">
+<h5 class="font-bold text-on-surface">Sarah Jenkins</h5>
+<p class="text-label-md text-on-surface-variant">L3 Master Plumber • Exp. 18y</p>
+<div class="mt-base flex items-center gap-sm">
+<div class="flex-1 h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[85%]"></div>
+</div>
+<span class="text-mono-label font-mono-label">85% Load</span>
+</div>
+</div>
+</div>
+<!-- Technician Card -->
+<div class="p-md border border-outline-variant hover:bg-surface-container-low rounded-lg cursor-pointer flex gap-md transition-all group">
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Professional headshot of a diverse male technician in professional maintenance gear, standing in a well-lit technical corridor. The style is sharp, focused, and professional, maintaining the high-stakes institutional tone of the design system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCDYd_lj2PGEPWFAOHNSqu0TXkkD5U7fnVWN0v81pe6mb8pXyno-FlJjyHrY2RgtuI2ptHkHT1VIjyp7EM3rFhbptY_9g_OvupJq1G8B1yOrkhFDgcP5Y3HAph2tEcn6warWiwmpy2fiC6i_QX47QYg72B-GvpzR9y7mFA_mUVZPQKYk6DzimxfvV7jU2QV8fSn4h_SEGFYBm_1plOnNVQst4OSHavMJxAr756nImxXtw1kciDEbDw7Q"/>
+</div>
+<div class="flex-1">
+<h5 class="font-bold text-on-surface">Leon Patel</h5>
+<p class="text-label-md text-on-surface-variant">L2 Plumber • Exp. 6y</p>
+<div class="mt-base flex items-center gap-sm">
+<div class="flex-1 h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[60%]"></div>
+</div>
+<span class="text-mono-label font-mono-label">60% Load</span>
+</div>
+</div>
+</div>
+</div>
+<button class="w-full py-sm text-primary font-bold text-label-md hover:underline flex items-center justify-center gap-xs">
+                                    View all technicians <span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+</button>
+<div class="pt-md space-y-md">
+<button class="w-full py-md bg-primary text-on-primary rounded-lg font-bold flex items-center justify-center gap-md hover:opacity-90 active:scale-95 transition-all">
+                                        Assign Technician <span class="material-symbols-outlined">send</span>
+</button>
+<button class="w-full py-md border border-primary text-primary rounded-lg font-bold flex items-center justify-center gap-md hover:bg-primary/5 active:scale-95 transition-all">
+                                        Reassign <span class="material-symbols-outlined">cached</span>
+</button>
+</div>
+<div class="p-sm bg-surface-container-low rounded border-l-4 border-outline mt-lg">
+<p class="text-label-md text-on-surface-variant italic">
+                                        Disclaimer: Final technician assignment is decided by the Maintenance Officer or MIS Administrator.
+                                    </p>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Micro-interaction feedback layer -->
+<div class="fixed bottom-lg right-lg translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" id="toast">
+<div class="bg-inverse-surface text-inverse-on-surface px-lg py-md rounded-lg shadow-xl flex items-center gap-md">
+<span class="material-symbols-outlined text-green-400">check_circle</span>
+<p class="font-label-md">Technician Marcus Thorne Assigned Successfully</p>
+</div>
+</div>
+<script>
+        document.querySelector('button.bg-primary:not(.px-md)').addEventListener('click', function() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        });
+
+        // Simple technician selector toggle
+        const techCards = document.querySelectorAll('.space-y-sm > div');
+        techCards.forEach(card => {
+            card.addEventListener('click', () => {
+                techCards.forEach(c => {
+                    c.classList.remove('border-primary', 'bg-primary-container/10', 'border-2');
+                    c.classList.add('border', 'border-outline-variant');
+                    const check = c.querySelector('.absolute');
+                    if(check) check.classList.add('hidden');
+                });
+                card.classList.add('border-primary', 'bg-primary-container/10', 'border-2');
+                card.classList.remove('border', 'border-outline-variant');
+                const check = card.querySelector('.absolute');
+                if(check) check.classList.remove('hidden');
+            });
+        });
+    </script>
+</body></html>

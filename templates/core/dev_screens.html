@@ -1,0 +1,11 @@
+﻿{% extends "base/base_dashboard.html" %}
+{% block content %}
+<div class="p-4">
+    <h1 class="h3 mb-4">Development Screen Index</h1>
+    <div class="list-group">
+        {% for screen in screens %}
+            <a href="{{ screen.url }}" class="list-group-item list-group-item-action">{{ screen.name }}</a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% load static i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | RMMC-MI FMS{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/admin_fms.css' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+<div class="fms-admin-brand"><span class="fms-admin-mark material-symbols-outlined">precision_manufacturing</span><span><strong>RMMC-MI</strong><small>Facility Maintenance System</small></span></div>
+{% endblock %}
+
+{% block nav-global %}<a class="fms-view-system" href="/">View system</a>{% endblock %}

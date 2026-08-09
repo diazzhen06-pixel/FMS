@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login | RMMC-MI Facility Maintenance System</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#8a4cfc",
+                    "inverse-on-surface": "#eaf1ff",
+                    "outline": "#76777d",
+                    "primary-fixed": "#dae2fd",
+                    "tertiary-fixed-dim": "#dec29a",
+                    "on-tertiary-container": "#98805d",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "tertiary": "#000000",
+                    "primary-container": "#131b2e",
+                    "on-primary-container": "#7c839b",
+                    "surface-dim": "#cbdbf5",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#45464d",
+                    "on-secondary-container": "#fffbff",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#0b1c30",
+                    "on-background": "#0b1c30",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#5a00c6",
+                    "on-tertiary-fixed": "#271901",
+                    "background": "#f8f9ff",
+                    "surface-container": "#e5eeff",
+                    "on-error": "#ffffff",
+                    "surface-variant": "#d3e4fe",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#213145",
+                    "surface-container-low": "#eff4ff",
+                    "tertiary-container": "#271901",
+                    "primary-fixed-dim": "#bec6e0",
+                    "secondary-fixed": "#eaddff",
+                    "secondary": "#712ae2",
+                    "tertiary-fixed": "#fcdeb5",
+                    "inverse-primary": "#bec6e0",
+                    "on-primary-fixed": "#131b2e",
+                    "secondary-fixed-dim": "#d2bbff",
+                    "outline-variant": "#c6c6cd",
+                    "surface-bright": "#f8f9ff",
+                    "on-secondary-fixed": "#25005a",
+                    "surface-container-high": "#dce9ff",
+                    "on-tertiary-fixed-variant": "#574425",
+                    "primary": "#000000",
+                    "surface-container-highest": "#d3e4fe",
+                    "surface": "#f8f9ff",
+                    "surface-tint": "#565e74",
+                    "error": "#ba1a1a",
+                    "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "lg": "24px",
+                    "md": "16px",
+                    "xl": "40px",
+                    "gutter": "24px",
+                    "base": "4px",
+                    "xs": "4px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "mono-label": ["JetBrains Mono"],
+                    "body-sm": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "mono-label": ["13px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .login-card-shadow {
+            box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+        .mesh-gradient {
+            background-color: #f8f9ff;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(220,100%,95%,1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(220,100%,90%,1) 0px, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md overflow-hidden min-h-screen">
+<main class="flex min-h-screen w-full items-center justify-center mesh-gradient px-md">
+<!-- Split Screen Container -->
+<div class="flex w-full max-w-[1100px] bg-surface-container-lowest rounded-xl overflow-hidden border border-outline-variant login-card-shadow h-[700px]">
+<!-- Left Side: Visual/Context (Hidden on mobile) -->
+<div class="hidden lg:flex w-1/2 relative bg-primary-container items-end p-xl overflow-hidden">
+<div class="absolute inset-0 opacity-40 mix-blend-overlay">
+<div class="w-full h-full" data-alt="A clean, cinematic photograph of a high-tech facility control room with large monitoring screens and server racks. The lighting is cool-toned blue and professional white, emphasizing a state-of-the-art maintenance ecosystem. The composition is wide-angle and architectural, conveying industrial efficiency and technological precision in a corporate modern style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDBm0D6KtMshqCUHDwOzriilGeeDYxHCDavbYRicYXRYGQGbM0aQuPlwewxtAWVhleX4b9ozCuUyq-FXCUIgXJL8vQusx1_IIEnswLKld9e1vRn9gncnneyIKksv1jaUUKl2cKKXnu9xnG1L7RjO7dUpQ1vwG2tinHDHM7YMxhkbQprM0fkX42YJWB2xq1GoRR0wQwcKSnZi36c1Gq7y1t52Hxe2HgwDpmDc_r_VQaVlxCdHdnamOmZYw')"></div>
+</div>
+<!-- AI Overlay Badge -->
+<div class="absolute top-lg left-lg bg-secondary/10 border border-secondary/20 p-md rounded-lg backdrop-blur-md">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="font-label-md text-label-md text-secondary uppercase tracking-widest">Predictive AI Active</span>
+</div>
+</div>
+<div class="relative z-10">
+<h2 class="font-display-lg text-display-lg text-white mb-sm">Structural Integrity Through Intelligence.</h2>
+<p class="font-body-md text-body-md text-on-primary-container max-w-sm">
+                        Welcome to RMMC-MI. Manage assets, inventory, and predictive maintenance from a single, unified interface.
+                    </p>
+</div>
+</div>
+<!-- Right Side: Login Form -->
+<div class="w-full lg:w-1/2 flex flex-col justify-center p-xl lg:px-[64px]">
+<div class="mb-xl text-center lg:text-left">
+<div class="flex items-center justify-center lg:justify-start gap-sm mb-md">
+<div class="w-10 h-10 bg-primary flex items-center justify-center rounded-lg">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">precision_manufacturing</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-primary tracking-tight">RMMC-MI</h1>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-xs">Facility Maintenance System</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Secure access for authorized personnel only.</p>
+</div>
+{% if error %}
+<div class="mb-lg rounded-lg border border-error/30 bg-error-container px-md py-[12px] text-sm text-on-error-container" role="alert">
+{{ error }}
+</div>
+{% endif %}
+<form class="space-y-lg" method="post">
+{% csrf_token %}
+<!-- Username Field -->
+<div class="space-y-base">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase" for="username">Username or Email</label>
+<div class="relative">
+<span class="absolute left-md top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-[20px]">person</span>
+<input autocomplete="username" autofocus class="w-full pl-[48px] pr-md py-[12px] bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all font-body-md" id="username" name="username" placeholder="e.g. john.doe@rmmc.com" required type="text" value="{{ request.POST.username|default:'' }}"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-base">
+<div class="flex justify-between items-end">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase" for="password">Password</label>
+<a class="font-label-md text-label-md text-secondary hover:underline" href="#">Forgot password?</a>
+</div>
+<div class="relative">
+<span class="absolute left-md top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-[20px]">lock</span>
+<input autocomplete="current-password" class="w-full pl-[48px] pr-[48px] py-[12px] bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all font-body-md" id="password" name="password" placeholder="Password" required type="password"/>
+<button class="absolute right-md top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[20px]" id="password-toggle-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Actions -->
+<div class="pt-sm">
+<button class="w-full bg-primary hover:bg-on-surface text-white py-md rounded-lg font-headline-sm flex items-center justify-center gap-sm transition-all active:scale-[0.98] login-card-shadow" type="submit">
+<span>Login to Dashboard</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<!-- Footer Help -->
+<div class="text-center pt-md border-t border-outline-variant mt-xl">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                            Need help? <a class="text-primary font-bold hover:underline" href="#">Contact System Support</a>
+</p>
+</div>
+</form>
+</div>
+</div>
+</main>
+<!-- Micro-interaction Scripts -->
+<script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('password-toggle-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = 'visibility';
+            }
+        }
+
+        // Simple form focus effect
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.parentElement.classList.add('scale-[1.01]');
+                input.parentElement.parentElement.classList.add('transition-transform');
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.parentElement.classList.remove('scale-[1.01]');
+            });
+        });
+    </script>
+</body></html>

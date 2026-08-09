@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Officer Dashboard - RMMC-MI Maintenance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#8a4cfc",
+                        "inverse-on-surface": "#eaf1ff",
+                        "outline": "#76777d",
+                        "primary-fixed": "#dae2fd",
+                        "tertiary-fixed-dim": "#dec29a",
+                        "on-tertiary-container": "#98805d",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "tertiary": "#000000",
+                        "primary-container": "#131b2e",
+                        "on-primary-container": "#7c839b",
+                        "surface-dim": "#cbdbf5",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#45464d",
+                        "on-secondary-container": "#fffbff",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#0b1c30",
+                        "on-background": "#0b1c30",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "on-tertiary-fixed": "#271901",
+                        "background": "#f8f9ff",
+                        "surface-container": "#e5eeff",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#d3e4fe",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#213145",
+                        "surface-container-low": "#eff4ff",
+                        "tertiary-container": "#271901",
+                        "primary-fixed-dim": "#bec6e0",
+                        "secondary-fixed": "#eaddff",
+                        "secondary": "#712ae2",
+                        "tertiary-fixed": "#fcdeb5",
+                        "inverse-primary": "#bec6e0",
+                        "on-primary-fixed": "#131b2e",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "outline-variant": "#c6c6cd",
+                        "surface-bright": "#f8f9ff",
+                        "on-secondary-fixed": "#25005a",
+                        "surface-container-high": "#dce9ff",
+                        "on-tertiary-fixed-variant": "#574425",
+                        "primary": "#000000",
+                        "surface-container-highest": "#d3e4fe",
+                        "surface": "#f8f9ff",
+                        "surface-tint": "#565e74",
+                        "error": "#ba1a1a",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "lg": "24px",
+                        "md": "16px",
+                        "xl": "40px",
+                        "gutter": "24px",
+                        "base": "4px",
+                        "xs": "4px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "mono-label": ["JetBrains Mono"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "mono-label": ["13px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-transition { transition: width 0.3s ease; }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .bento-item {
+            background: white;
+            border: 1px solid #E2E8F0;
+            padding: 16px;
+            border-radius: 4px;
+        }
+        .ai-accent {
+            border-left: 4px solid #8a4cfc;
+            background: rgba(138, 76, 252, 0.03);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex overflow-hidden">
+<!-- SideNavBar (Shared Component) -->
+<aside class="sidebar-transition bg-surface-container-low text-primary font-label-md text-label-md h-screen w-64 fixed left-0 top-0 border-r border-outline-variant flex flex-col h-full p-md gap-base overflow-y-auto z-50">
+<div class="flex items-center gap-md mb-lg">
+<div class="w-10 h-10 bg-primary rounded flex items-center justify-center text-white font-bold">RM</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-black text-primary">RMMC-MI</h1>
+<p class="text-on-surface-variant opacity-70">Facility Management</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-base">
+<a class="flex items-center gap-md p-md bg-primary-container text-on-primary-container font-bold rounded-lg scale-95 active:scale-90 transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg scale-95 active:scale-90 transition-all" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Asset Registry</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg scale-95 active:scale-90 transition-all" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span>Work Orders</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg scale-95 active:scale-90 transition-all" href="#">
+<span class="material-symbols-outlined">rebase_edit</span>
+<span>Inventory</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg scale-95 active:scale-90 transition-all ai-accent" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span>Predictive AI</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg scale-95 active:scale-90 transition-all" href="#">
+<span class="material-symbols-outlined">assessment</span>
+<span>Reports</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-base pt-lg border-t border-outline-variant">
+<button class="bg-primary text-white p-md rounded flex items-center justify-center gap-sm mb-md font-bold transition-transform active:scale-95">
+<span class="material-symbols-outlined text-md">add_circle</span>
+                New Request
+            </button>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span>Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-64 overflow-y-auto">
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-surface-container-lowest text-primary font-body-md text-body-md flex justify-between items-center px-lg py-sm w-full sticky top-0 z-40 border-b border-outline-variant">
+<div class="flex items-center gap-xl">
+<span class="font-headline-sm text-headline-sm font-bold text-primary">Officer Dashboard</span>
+<div class="relative flex items-center bg-surface-container-low rounded-full px-md border border-outline-variant focus-within:border-primary transition-all">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-64 py-base" placeholder="Search tickets, assets..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-sm mr-md bg-surface-container-low rounded-lg px-md py-xs border border-outline-variant">
+<span class="text-label-md font-bold text-primary">Role:</span>
+<select class="bg-transparent border-none text-label-md focus:ring-0 cursor-pointer text-primary py-0 pl-0 pr-lg" id="roleSwitcher">
+<option value="maintenance">Maintenance Officer</option>
+<option value="mis">MIS Administrator</option>
+</select>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low p-sm rounded-full cursor-pointer transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low p-sm rounded-full cursor-pointer transition-colors">apps</button>
+<div class="flex items-center gap-sm pl-md border-l border-outline-variant cursor-pointer active:opacity-80 transition-opacity">
+<div class="text-right hidden sm:block">
+<p class="font-bold text-body-sm leading-none">John Officer</p>
+<p class="text-label-md text-on-surface-variant">Administrator</p>
+</div>
+<img class="w-10 h-10 rounded-full border border-outline-variant object-cover" data-alt="Professional headshot of a facility maintenance officer in a clean office setting, wearing a corporate uniform with a neutral expression. High-end professional portrait with soft corporate lighting and a blurred modern background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzjzTeH7RMg5AZ-JkH-Zy-lp5QnzE7DTBE-2m6N_wBW558A2dTN0o3fhC6nq9VmlDXN_kBhb5NQGwskKcD5jw7qzDFr1BbJIM0Q7FW8mtjsG4VyL44CtTWHLB0JMIQP58vYimiyssE9rn2dBgoHpBGe8AwVFGvJBy0KqtX05SDVpgix2J-x0GnLzrj2MZI-eWvJUpD4oqNZ9BHsA34Uz55q2EM0cWzWNu-ky2DJz4SAAVYb0_6w33Z2Q"/>
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<div class="p-lg max-w-[1440px] mx-auto">
+<!-- Quick Stats Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md mb-lg">
+<!-- Large Featured Stat -->
+<div class="lg:col-span-2 bento-item flex flex-col justify-between group cursor-pointer hover:border-primary transition-colors">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-label-md text-on-surface-variant uppercase tracking-widest">Ongoing Work Orders</span>
+<h2 class="text-display-lg font-display-lg mt-base">42</h2>
+</div>
+<div class="p-sm bg-primary-container text-on-primary-container rounded">
+<span class="material-symbols-outlined">engineering</span>
+</div>
+</div>
+<div class="mt-xl flex items-center gap-md text-body-sm text-on-surface-variant">
+<span class="flex items-center text-secondary font-bold"><span class="material-symbols-outlined text-[16px]">trending_up</span> 12%</span>
+<span>vs last week</span>
+</div>
+</div>
+<div class="bento-item border-l-4 border-l-error">
+<div class="flex justify-between items-start mb-md">
+<span class="text-label-md text-on-surface-variant uppercase">Critical Tickets</span>
+<span class="material-symbols-outlined text-error">priority_high</span>
+</div>
+<h3 class="text-headline-md font-headline-md">08</h3>
+<p class="text-label-md text-error mt-sm font-bold">Requires Immediate Action</p>
+</div>
+<div class="bento-item">
+<div class="flex justify-between items-start mb-md">
+<span class="text-label-md text-on-surface-variant uppercase">New Tickets</span>
+<span class="material-symbols-outlined text-secondary">new_releases</span>
+</div>
+<h3 class="text-headline-md font-headline-md">15</h3>
+<p class="text-label-md text-on-surface-variant mt-sm">Awaiting first review</p>
+</div>
+<div class="bento-item">
+<div class="flex justify-between items-start mb-md">
+<span class="text-label-md text-on-surface-variant uppercase">Under Review</span>
+<span class="material-symbols-outlined text-primary">visibility</span>
+</div>
+<h3 class="text-headline-md font-headline-md">24</h3>
+<p class="text-label-md text-on-surface-variant mt-sm">Validation in progress</p>
+</div>
+<div class="bento-item">
+<div class="flex justify-between items-start mb-md">
+<span class="text-label-md text-on-surface-variant uppercase">Unassigned</span>
+<span class="material-symbols-outlined text-outline">person_off</span>
+</div>
+<h3 class="text-headline-md font-headline-md">06</h3>
+<p class="text-label-md text-on-surface-variant mt-sm">Awaiting technician allocation</p>
+</div>
+<div class="bento-item">
+<div class="flex justify-between items-start mb-md">
+<span class="text-label-md text-on-surface-variant uppercase">Waiting for Materials</span>
+<span class="material-symbols-outlined text-primary">inventory</span>
+</div>
+<h3 class="text-headline-md font-headline-md">11</h3>
+<p class="text-label-md text-on-surface-variant mt-sm">Logistics bottleneck</p>
+</div>
+<div class="bento-item border-l-4 border-l-secondary-container">
+<div class="flex justify-between items-start mb-md">
+<span class="text-label-md text-on-surface-variant uppercase">Completed Review</span>
+<span class="material-symbols-outlined text-secondary-container">task_alt</span>
+</div>
+<h3 class="text-headline-md font-headline-md">19</h3>
+<p class="text-label-md text-secondary-container mt-sm font-bold">Ready for final sign-off</p>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Tickets Management Table -->
+<div class="lg:col-span-2 bg-white border border-outline-variant rounded">
+<div class="p-md bg-surface-container-low flex justify-between items-center border-b border-outline-variant">
+<h3 class="text-headline-sm font-headline-sm" id="viewTitle">Active Facility Tickets</h3>
+<div class="flex gap-sm">
+<button class="px-md py-xs text-label-md border border-outline-variant rounded bg-white hover:bg-surface-container-high">View All</button>
+<button class="px-md py-xs text-label-md border border-outline-variant rounded bg-white hover:bg-surface-container-high">Export</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-lowest border-b border-outline-variant">
+<th class="p-md text-label-md font-bold text-on-surface-variant">TICKET ID</th>
+<th class="p-md text-label-md font-bold text-on-surface-variant">SUBJECT</th>
+<th class="p-md text-label-md font-bold text-on-surface-variant">PRIORITY</th>
+<th class="p-md text-label-md font-bold text-on-surface-variant">TECHNICIAN</th>
+<th class="p-md text-label-md font-bold text-on-surface-variant">STATUS</th>
+</tr>
+</thead>
+<tbody class="text-body-sm" id="ticketBody">
+<!-- Facility Content Default -->
+<tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+<td class="p-md font-mono-label">FAC-9821</td>
+<td class="p-md">HVAC System Failure - Wing B</td>
+<td class="p-md"><span class="bg-error-container text-on-error-container px-sm py-xs rounded text-xs font-bold uppercase">Critical</span></td>
+<td class="p-md">Robert Miller</td>
+<td class="p-md">Ongoing</td>
+</tr>
+<tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+<td class="p-md font-mono-label">FAC-9819</td>
+<td class="p-md">Elevator Maintenance - Lobby</td>
+<td class="p-md"><span class="bg-surface-variant text-on-surface-variant px-sm py-xs rounded text-xs font-bold uppercase">Medium</span></td>
+<td class="p-md">Sarah Chen</td>
+<td class="p-md">Materials</td>
+</tr>
+<tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+<td class="p-md font-mono-label">FAC-9815</td>
+<td class="p-md">Exterior Lighting Inspection</td>
+<td class="p-md"><span class="bg-surface-container-high text-on-surface-variant px-sm py-xs rounded text-xs font-bold uppercase">Low</span></td>
+<td class="p-md">Unassigned</td>
+<td class="p-md">New</td>
+</tr>
+<tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+<td class="p-md font-mono-label">FAC-9812</td>
+<td class="p-md">Roof Leak - Storage Unit 4</td>
+<td class="p-md"><span class="bg-error-container text-on-error-container px-sm py-xs rounded text-xs font-bold uppercase">High</span></td>
+<td class="p-md">Mike Ross</td>
+<td class="p-md">Review</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Technician Workload -->
+<div class="bg-white border border-outline-variant rounded flex flex-col">
+<div class="p-md bg-surface-container-low border-b border-outline-variant">
+<h3 class="text-headline-sm font-headline-sm">Technician Workload</h3>
+</div>
+<div class="p-md flex-1">
+<div class="space-y-lg">
+<div>
+<div class="flex justify-between items-center mb-xs">
+<span class="text-body-sm font-bold">Robert Miller</span>
+<span class="text-label-md text-on-surface-variant">85% Load</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-error w-[85%] h-full"></div>
+</div>
+<p class="text-[10px] mt-xs text-on-surface-variant">5 Active Orders • 2 Critical</p>
+</div>
+<div>
+<div class="flex justify-between items-center mb-xs">
+<span class="text-body-sm font-bold">Sarah Chen</span>
+<span class="text-label-md text-on-surface-variant">40% Load</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary w-[40%] h-full"></div>
+</div>
+<p class="text-[10px] mt-xs text-on-surface-variant">2 Active Orders • 0 Critical</p>
+</div>
+<div>
+<div class="flex justify-between items-center mb-xs">
+<span class="text-body-sm font-bold">Mike Ross</span>
+<span class="text-label-md text-on-surface-variant">65% Load</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary w-[65%] h-full"></div>
+</div>
+<p class="text-[10px] mt-xs text-on-surface-variant">4 Active Orders • 1 Critical</p>
+</div>
+<div>
+<div class="flex justify-between items-center mb-xs">
+<span class="text-body-sm font-bold">Elena Vance</span>
+<span class="text-label-md text-on-surface-variant">15% Load</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary w-[15%] h-full"></div>
+</div>
+<p class="text-[10px] mt-xs text-on-surface-variant">1 Active Order • 0 Critical</p>
+</div>
+</div>
+</div>
+<div class="p-md mt-auto border-t border-outline-variant bg-surface-container-low ai-accent">
+<div class="flex items-center gap-sm text-secondary font-bold text-label-md mb-xs">
+<span class="material-symbols-outlined text-[16px]">psychology</span>
+<span>AI RESOURCE OPTIMIZATION</span>
+</div>
+<p class="text-label-md text-on-surface-variant leading-tight">Elena Vance has the highest availability for the next 24 hours. Consider reassigning unassigned low-priority tickets to balance the load.</p>
+</div>
+</div>
+</div>
+<!-- Predictive Maintenance Section -->
+<div class="mt-lg bento-item ai-accent flex flex-col md:flex-row gap-lg items-center justify-between">
+<div class="flex-1">
+<h3 class="text-headline-md font-headline-md flex items-center gap-sm mb-sm text-secondary">
+<span class="material-symbols-outlined">auto_awesome</span>
+                        Predictive Maintenance Alert
+                    </h3>
+<p class="text-body-md text-on-surface-variant">Our AI model predicts a 78% probability of failure for the <strong>Central Server Rack UPS</strong> within the next 48 hours based on fluctuating voltage patterns and thermal data.</p>
+</div>
+<div class="flex gap-md">
+<button class="btn-outline border border-secondary text-secondary px-lg py-md rounded-lg font-bold hover:bg-secondary hover:text-white transition-all">Dismiss</button>
+<button class="bg-secondary text-white px-lg py-md rounded-lg font-bold shadow-lg shadow-secondary/20 hover:scale-105 active:scale-95 transition-all">Schedule Preventative Check</button>
+</div>
+</div>
+</div>
+</main>
+<script>
+        const roleSwitcher = document.getElementById('roleSwitcher');
+        const viewTitle = document.getElementById('viewTitle');
+        const ticketBody = document.getElementById('ticketBody');
+
+        const facilityTickets = `
+            <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                <td class="p-md font-mono-label">FAC-9821</td>
+                <td class="p-md">HVAC System Failure - Wing B</td>
+                <td class="p-md"><span class="bg-error-container text-on-error-container px-sm py-xs rounded text-xs font-bold uppercase">Critical</span></td>
+                <td class="p-md">Robert Miller</td>
+                <td class="p-md">Ongoing</td>
+            </tr>
+            <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                <td class="p-md font-mono-label">FAC-9819</td>
+                <td class="p-md">Elevator Maintenance - Lobby</td>
+                <td class="p-md"><span class="bg-surface-variant text-on-surface-variant px-sm py-xs rounded text-xs font-bold uppercase">Medium</span></td>
+                <td class="p-md">Sarah Chen</td>
+                <td class="p-md">Materials</td>
+            </tr>
+            <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                <td class="p-md font-mono-label">FAC-9815</td>
+                <td class="p-md">Exterior Lighting Inspection</td>
+                <td class="p-md"><span class="bg-surface-container-high text-on-surface-variant px-sm py-xs rounded text-xs font-bold uppercase">Low</span></td>
+                <td class="p-md">Unassigned</td>
+                <td class="p-md">New</td>
+            </tr>
+        `;
+
+        const misTickets = `
+            <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                <td class="p-md font-mono-label">MIS-4402</td>
+                <td class="p-md">Main Firewall Latency Spike</td>
+                <td class="p-md"><span class="bg-error-container text-on-error-container px-sm py-xs rounded text-xs font-bold uppercase">Critical</span></td>
+                <td class="p-md">Alex Rivera</td>
+                <td class="p-md">Ongoing</td>
+            </tr>
+            <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                <td class="p-md font-mono-label">MIS-4398</td>
+                <td class="p-md">Database Backup Failure</td>
+                <td class="p-md"><span class="bg-error-container text-on-error-container px-sm py-xs rounded text-xs font-bold uppercase">High</span></td>
+                <td class="p-md">Jenna Smith</td>
+                <td class="p-md">Review</td>
+            </tr>
+            <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                <td class="p-md font-mono-label">MIS-4395</td>
+                <td class="p-md">User Access Provisioning (12)</td>
+                <td class="p-md"><span class="bg-surface-variant text-on-surface-variant px-sm py-xs rounded text-xs font-bold uppercase">Medium</span></td>
+                <td class="p-md">Unassigned</td>
+                <td class="p-md">New</td>
+            </tr>
+        `;
+
+        roleSwitcher.addEventListener('change', (e) => {
+            if (e.target.value === 'mis') {
+                viewTitle.innerText = 'Active IT Tickets';
+                ticketBody.innerHTML = misTickets;
+            } else {
+                viewTitle.innerText = 'Active Facility Tickets';
+                ticketBody.innerHTML = facilityTickets;
+            }
+        });
+
+        // Simple scale interaction for bento items
+        document.querySelectorAll('.bento-item').forEach(item => {
+            item.addEventListener('mousedown', () => {
+                item.style.transform = 'scale(0.98)';
+            });
+            item.addEventListener('mouseup', () => {
+                item.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body></html>

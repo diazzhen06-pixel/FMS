@@ -1,0 +1,60 @@
+{% extends 'core/app_base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Five-step reporting workflow</div><h1>{{ title }}</h1><p class="page-subtitle">Choose how to identify the concern, describe it, add evidence, and submit for human review.</p></div></div>
+<div class="grid">
+  <section class="card">
+    <h2><span class="material-symbols-outlined">edit_note</span> Concern details</h2>
+    <form method="post" enctype="multipart/form-data" id="ticket-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <p>{{ form.report_type.label_tag }}{{ form.report_type }}{{ form.report_type.errors }}</p>
+
+      <div id="registered-fields">
+        <p>{{ form.asset.label_tag }}{{ form.asset }}{{ form.asset.errors }}<span class="helptext">Select the institutional asset related to the concern.</span></p>
+      </div>
+
+      <div id="unregistered-fields">
+        <p>{{ form.temporary_asset_name.label_tag }}{{ form.temporary_asset_name }}{{ form.temporary_asset_name.errors }}<span class="helptext">Use a clear temporary name, such as “Faculty Office Desktop Computer”.</span></p>
+      </div>
+
+      <p>{{ form.issue_category.label_tag }}{{ form.issue_category }}{{ form.issue_category.errors }}<span class="helptext">This category determines Facility or IT routing.</span></p>
+
+      <div id="location-fields">
+        <p>{{ form.building.label_tag }}{{ form.building }}{{ form.building.errors }}</p>
+        <p>{{ form.floor.label_tag }}{{ form.floor }}{{ form.floor.errors }}</p>
+        <p>{{ form.room_or_area.label_tag }}{{ form.room_or_area }}{{ form.room_or_area.errors }}</p>
+      </div>
+
+      <p>{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</p>
+      <p>{{ form.date_observed.label_tag }}{{ form.date_observed }}{{ form.date_observed.errors }}</p>
+      <p>{{ form.requester_urgency.label_tag }}{{ form.requester_urgency }}{{ form.requester_urgency.errors }}</p>
+      <p>{{ form.operational_impact.label_tag }}{{ form.operational_impact }}{{ form.operational_impact.errors }}</p>
+      <p>{{ form.users_affected.label_tag }}{{ form.users_affected }}{{ form.users_affected.errors }}</p>
+      <p>{{ form.safety_concern.label_tag }}{{ form.safety_concern }}{{ form.safety_concern.errors }}</p>
+      <p>{{ form.evidence.label_tag }}{{ form.evidence }}{{ form.evidence.errors }}<span class="helptext">Optional JPG, PNG, or WebP image up to 5 MB.</span></p>
+      <div class="actions"><a class="button secondary" href="{% url 'core:requester_dashboard' %}">Cancel</a><button type="submit"><span class="material-symbols-outlined">send</span>{{ submit_label|default:'Submit Ticket' }}</button></div>
+    </form>
+  </section>
+  <aside class="card"><div class="eyebrow">Human-in-the-loop</div><h2>Assessment notice</h2><p class="muted">Requester urgency is not the official priority. An authorized officer verifies category, severity, and priority after submission.</p><p class="badge">AI assessment is optional</p><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h2>Reporting options</h2><p><strong>Registered asset</strong><br><span class="muted">Choose an asset already in the registry.</span></p><p><strong>Asset not registered</strong><br><span class="muted">Provide a temporary name and location for Property Custodian verification.</span></p><p><strong>Location-based concern</strong><br><span class="muted">Use for walls, ceilings, hallways, doors, or other areas without an individual asset.</span></p></aside>
+</div>
+<script>
+(function () {
+  const reportType = document.getElementById('id_report_type');
+  const registered = document.getElementById('registered-fields');
+  const unregistered = document.getElementById('unregistered-fields');
+  const location = document.getElementById('location-fields');
+  function updateFields() {
+    const value = reportType.value;
+    registered.hidden = value !== 'REGISTERED';
+    unregistered.hidden = value !== 'UNREGISTERED';
+    location.hidden = value === 'REGISTERED';
+    document.getElementById('id_asset').required = value === 'REGISTERED';
+    document.getElementById('id_temporary_asset_name').required = value === 'UNREGISTERED';
+    document.getElementById('id_building').required = value !== 'REGISTERED';
+  }
+  reportType.addEventListener('change', updateFields);
+  updateFields();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Asset Information | RMMC-MI Maintenance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#8a4cfc",
+                    "inverse-on-surface": "#eaf1ff",
+                    "outline": "#76777d",
+                    "primary-fixed": "#dae2fd",
+                    "tertiary-fixed-dim": "#dec29a",
+                    "on-tertiary-container": "#98805d",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "tertiary": "#000000",
+                    "primary-container": "#131b2e",
+                    "on-primary-container": "#7c839b",
+                    "surface-dim": "#cbdbf5",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#45464d",
+                    "on-secondary-container": "#fffbff",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#0b1c30",
+                    "on-background": "#0b1c30",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#5a00c6",
+                    "on-tertiary-fixed": "#271901",
+                    "background": "#f8f9ff",
+                    "surface-container": "#e5eeff",
+                    "on-error": "#ffffff",
+                    "surface-variant": "#d3e4fe",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#213145",
+                    "surface-container-low": "#eff4ff",
+                    "tertiary-container": "#271901",
+                    "primary-fixed-dim": "#bec6e0",
+                    "secondary-fixed": "#eaddff",
+                    "secondary": "#712ae2",
+                    "tertiary-fixed": "#fcdeb5",
+                    "inverse-primary": "#bec6e0",
+                    "on-primary-fixed": "#131b2e",
+                    "secondary-fixed-dim": "#d2bbff",
+                    "outline-variant": "#c6c6cd",
+                    "surface-bright": "#f8f9ff",
+                    "on-secondary-fixed": "#25005a",
+                    "surface-container-high": "#dce9ff",
+                    "on-tertiary-fixed-variant": "#574425",
+                    "primary": "#000000",
+                    "surface-container-highest": "#d3e4fe",
+                    "surface": "#f8f9ff",
+                    "surface-tint": "#565e74",
+                    "error": "#ba1a1a",
+                    "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "lg": "24px",
+                    "md": "16px",
+                    "xl": "40px",
+                    "gutter": "24px",
+                    "base": "4px",
+                    "xs": "4px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "mono-label": ["JetBrains Mono"],
+                    "body-sm": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "mono-label": ["13px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .scanner-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #712ae2, transparent);
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen">
+<!-- Sidebar (Shared Component Anchor) -->
+<aside class="hidden md:flex flex-col h-full p-md gap-base overflow-y-auto bg-surface-container-low border-r border-outline-variant h-screen w-64 fixed left-0 top-0 z-40">
+<div class="flex items-center gap-sm mb-lg px-xs">
+<div class="w-10 h-10 bg-primary flex items-center justify-center rounded-lg text-white">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">precision_manufacturing</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-black text-primary leading-tight">RMMC-MI</h1>
+<p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">Facility Management</p>
+</div>
+</div>
+<nav class="flex flex-col gap-base flex-grow">
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-md p-md bg-primary-container text-on-primary-container font-bold rounded-lg transition-all scale-95 active:scale-90 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Asset Registry</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span>Work Orders</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">rebase_edit</span>
+<span>Inventory</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span>Predictive AI</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all scale-95 active:scale-90 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">assessment</span>
+<span>Reports</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-base pt-lg border-t border-outline-variant">
+<button class="w-full py-md px-lg bg-primary text-white rounded-lg font-bold flex items-center justify-center gap-sm mb-md hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined">add</span>
+<span>New Request</span>
+</button>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">help</span>
+<span>Support</span>
+</a>
+</div>
+</aside>
+<!-- Top Navigation (Shared Component Anchor) -->
+<header class="flex justify-between items-center px-lg py-sm w-full sticky top-0 z-50 bg-surface-container-lowest border-b border-outline-variant md:pl-72">
+<div class="flex items-center gap-md">
+<h2 class="font-headline-sm text-headline-sm font-bold text-primary">Asset Information</h2>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full w-64 focus:ring-2 focus:ring-primary text-body-sm" placeholder="Search Assets..." type="text"/>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-primary">apps</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant cursor-pointer active:opacity-80">
+<img class="w-full h-full object-cover" data-alt="Professional headshot of a corporate facility maintenance manager in a clean office environment, high-key lighting, modern corporate aesthetic with soft blue and white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCS2SCJmT1lwzTtccYaW9FefMeRoM7lRKkFMS6isj4n7kphCiroNH0enXH680g_WttBwASjANwd-vBIGu1NWtEpIVKM9t0TDRAJ3rhqPPE1w-i1EXmnsDJ9y7OcCMng-kbalLyJizB0_rr6YN1TLUW9ALyc6iJXoqAVCdE9iuZf45gKAr2FQV5x7mK8rcDmwgdz_LI5oLb2ZkOXEaIABEHr1UL6BveBcaIirhPv3FL2hEaZw-0mi4_VNg"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 p-lg min-h-screen">
+<div class="max-w-container-max mx-auto">
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-sm mb-lg text-on-surface-variant font-label-md text-label-md">
+<a class="hover:text-primary" href="#">Registry</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary" href="#">Plumbing</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">RMMCMI-PLUMB-SINK-0001</span>
+</nav>
+<div class="bento-grid">
+<!-- Scanner Interface Section (Asymmetric Left) -->
+<div class="col-span-12 lg:col-span-5 flex flex-col gap-lg">
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col items-center">
+<div class="flex items-center justify-between w-full mb-md">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Scanner Module</span>
+<div class="flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+<span class="text-[10px] font-bold text-secondary">ACTIVE</span>
+</div>
+</div>
+<!-- Scanner Viewport Placeholder -->
+<div class="relative w-full aspect-square max-w-[320px] bg-black rounded-lg overflow-hidden border-4 border-surface-container-high shadow-inner">
+<div class="w-full h-full opacity-60" data-alt="A POV perspective of a smartphone screen scanning a professional metallic QR asset tag attached to a clean white ceramic sink in a modern commercial restroom facility. Blue laser scan line effect, sharp focus, professional industrial photography." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBXhKQzVSP8F2UOKDTkA8g1Y7a3RJaav93qo4EsoxH9voymO7lg5efYEymoZIhEzc5lJ80ln2xsSX8z-xg31DQYPc2d_NLjhvcvImJxhSeo6tJn0bUcvpjoG4naYiOw-02vyxthuksamjvKT8NvNjrL8bO3qDWg8sfXU52MgYGfW8Da4K30neC-L51igiQ0CGD6hxwhSsFjTdKtvPz79kdPeJJoJO53Uuwm3ClNE9090Np7SVNgy3mnBQ')"></div>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="w-48 h-48 border-2 border-white/40 rounded-xl relative">
+<div class="scanner-line absolute w-full"></div>
+<div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-white"></div>
+<div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-white"></div>
+<div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-white"></div>
+<div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-white"></div>
+</div>
+</div>
+<div class="absolute bottom-4 left-0 right-0 text-center">
+<span class="bg-black/60 backdrop-blur px-3 py-1 rounded-full text-[10px] text-white font-mono-label">ALIGN CODE WITHIN FRAME</span>
+</div>
+</div>
+<div class="mt-lg w-full">
+<div class="flex items-center gap-md mb-base">
+<div class="h-px flex-grow bg-outline-variant"></div>
+<span class="font-label-md text-label-md text-on-surface-variant">OR MANUAL ENTRY</span>
+<div class="h-px flex-grow bg-outline-variant"></div>
+</div>
+<div class="mt-md relative">
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-md focus:ring-2 focus:ring-primary font-mono-label text-mono-label transition-all" placeholder="Enter Asset Code..." type="text" value="RMMCMI-PLUMB-SINK-0001"/>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-primary hover:bg-surface-variant rounded-md">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CTA Section -->
+<div class="bg-primary-container p-lg rounded-xl border border-primary-container relative overflow-hidden group">
+<div class="relative z-10">
+<h3 class="text-white font-headline-sm text-headline-sm mb-xs">Found an Issue?</h3>
+<p class="text-on-primary-container text-body-sm mb-lg">Submit a maintenance request directly for this asset. Technicians will be notified immediately.</p>
+<button class="w-full bg-white text-primary font-bold py-md px-xl rounded-lg flex items-center justify-center gap-sm transition-transform active:scale-95">
+<span class="material-symbols-outlined">report_problem</span>
+<span>Report an Issue</span>
+</button>
+</div>
+<span class="material-symbols-outlined absolute -right-4 -bottom-4 text-white/5 text-[120px] pointer-events-none group-hover:scale-110 transition-transform duration-700">warning</span>
+</div>
+</div>
+<!-- Asset Detail Section (Asymmetric Right) -->
+<div class="col-span-12 lg:col-span-7">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<!-- Card Header/Image -->
+<div class="grid grid-cols-1 md:grid-cols-2">
+<div class="h-64 md:h-auto relative">
+<img class="w-full h-full object-cover" data-alt="High-resolution commercial photography of a modern, clean ceramic wall-mounted sink in a facility restroom. Bright, even lighting, architectural focus, emphasizing material texture and metallic fixtures. Minimalist aesthetic, cool white and gray color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDt5pYBB58yVKrvr_X99ZN816bcTjAZ3k0mfduox1EmDzep7NYaL1SjGRkwby0V1l-1IFlPnkeyuvgnc5q2ylm_-Q84rZXU3Zb9IsGa2KetT7OH2K57mBvVdh9QdWgqP4JcgN-r5IzbGNMyF3o8sO_droSH8RspoQRSS_R_qRjWzAM7GjDGY-lrmQIb-Wh2YifIMxmIJ8eV6RGeLrIClH1yO94zXHcFe9nj_VNJ3W-zkw4SehcafIaxIw"/>
+<div class="absolute top-4 left-4">
+<span class="bg-green-100 text-green-800 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest border border-green-200">Functional</span>
+</div>
+</div>
+<div class="p-lg flex flex-col justify-center bg-surface-container-low/30">
+<span class="text-secondary font-label-md text-label-md uppercase tracking-widest mb-xs">Plumbing Fixture</span>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-sm">Ceramic Sink</h1>
+<code class="bg-white px-md py-sm border border-outline-variant rounded text-primary font-mono-label text-mono-label inline-block">RMMCMI-PLUMB-SINK-0001</code>
+</div>
+</div>
+<!-- Info Grid -->
+<div class="p-lg border-t border-outline-variant">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+<div class="flex items-start gap-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">location_on</span>
+</div>
+<div>
+<p class="text-on-surface-variant text-label-md font-label-md uppercase">Location</p>
+<p class="font-body-md text-on-surface">Main Building, Second Floor Comfort Room</p>
+</div>
+</div>
+<div class="flex items-start gap-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">shield</span>
+</div>
+<div>
+<p class="text-on-surface-variant text-label-md font-label-md uppercase">Condition</p>
+<div class="flex items-center gap-sm">
+<p class="font-body-md text-on-surface">Fair</p>
+<div class="flex gap-0.5">
+<div class="w-3 h-1.5 rounded-full bg-secondary"></div>
+<div class="w-3 h-1.5 rounded-full bg-secondary"></div>
+<div class="w-3 h-1.5 rounded-full bg-outline-variant"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-start gap-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">badge</span>
+</div>
+<div>
+<p class="text-on-surface-variant text-label-md font-label-md uppercase">Responsible Office</p>
+<p class="font-body-md text-on-surface">Property Custodian</p>
+</div>
+</div>
+<div class="flex items-start gap-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">event</span>
+</div>
+<div>
+<p class="text-on-surface-variant text-label-md font-label-md uppercase">Last Inspection</p>
+<p class="font-body-md text-on-surface">October 24, 2023</p>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Insight Component -->
+<div class="m-lg p-md border-l-4 border-secondary-container bg-surface-container-low rounded-r-lg flex items-center gap-md">
+<span class="material-symbols-outlined text-secondary-container" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<div class="flex-grow">
+<p class="text-label-md font-label-md text-secondary-container uppercase">Predictive Maintenance Tip</p>
+<p class="text-body-sm text-on-surface-variant italic">Asset age suggests a valve seal check within 60 days to prevent leakage.</p>
+</div>
+</div>
+<!-- Footer / Constraints -->
+<div class="px-lg py-md bg-surface-variant/20 border-t border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span class="text-[11px] font-medium uppercase tracking-wider">Restricted Maintenance History View</span>
+</div>
+<button class="text-primary font-bold text-label-md hover:underline flex items-center gap-xs">
+<span>Request Full Access</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Meta -->
+<footer class="mt-xl pt-lg border-t border-outline-variant flex flex-col md:flex-row justify-between items-center gap-md">
+<p class="text-label-md font-label-md text-on-surface-variant">System Version: RMMC-MI-2024.1.2</p>
+<div class="flex gap-lg">
+<a class="text-label-md font-label-md text-on-surface-variant hover:text-primary" href="#">Terms of Use</a>
+<a class="text-label-md font-label-md text-on-surface-variant hover:text-primary" href="#">Data Privacy Policy</a>
+</div>
+</footer>
+</div>
+</main>
+<!-- Mobile Navigation (Shared Component Anchor) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-surface-container-lowest border-t border-outline-variant flex justify-around py-sm z-50">
+<button class="flex flex-col items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-bold">Home</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">qr_code_scanner</span>
+<span class="text-[10px] font-bold">Scanner</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined">assignment</span>
+<span class="text-[10px] font-bold">Tasks</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="text-[10px] font-bold">Profile</span>
+</button>
+</nav>
+<script>
+        // Simple micro-interaction for scan simulation
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputField = document.querySelector('input[type="text"]');
+            
+            // Add focus effect on scanner interaction simulation
+            inputField.addEventListener('focus', () => {
+                inputField.parentElement.classList.add('scale-[1.02]');
+            });
+            inputField.addEventListener('blur', () => {
+                inputField.parentElement.classList.remove('scale-[1.02]');
+            });
+
+            // Mock scanner found logic
+            setTimeout(() => {
+                const scannerOverlay = document.querySelector('.scanner-line');
+                if(scannerOverlay) {
+                    scannerOverlay.style.animationDuration = '1.5s';
+                }
+            }, 5000);
+        });
+    </script>
+</body></html>

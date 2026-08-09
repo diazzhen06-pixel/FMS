@@ -1,0 +1,88 @@
+:root,
+html[data-theme="auto"],
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --primary: #131b2e;
+  --primary-fg: #fff;
+  --secondary: #712ae2;
+  --accent: #f4d35e;
+  --surface: #f8f9ff;
+  --surface-low: #eff4ff;
+  --surface-high: #dce9ff;
+  --line: #aeb7c5;
+  --text: #0b1c30;
+  --muted: #4e5b70;
+  --body-fg: #0b1c30;
+  --body-bg: #f8f9ff;
+  --body-quiet-color: #4e5b70;
+  --body-loud-color: #071628;
+  --header-color: #fff;
+  --header-branding-color: #fff;
+  --header-bg: #131b2e;
+  --header-link-color: #fff;
+  --breadcrumbs-fg: #364156;
+  --breadcrumbs-link-fg: #131b2e;
+  --breadcrumbs-bg: #e5eeff;
+  --link-fg: #5520a8;
+  --link-hover-color: #712ae2;
+  --link-selected-fg: #43177f;
+  --hairline-color: #d9dee7;
+  --border-color: #aeb7c5;
+  --error-fg: #a11212;
+  --message-success-bg: #dff5e7;
+  --message-warning-bg: #fff0cc;
+  --message-error-bg: #ffdad6;
+  --darkened-bg: #eff4ff;
+  --selected-bg: #e5eeff;
+  --selected-row: #e9f0fc;
+  --button-bg: #131b2e;
+  --button-hover-bg: #28364f;
+  --default-button-bg: #712ae2;
+  --default-button-hover-bg: #5a20b5;
+  --close-button-bg: #596579;
+  --close-button-hover-bg: #131b2e;
+}
+
+html, body { font-family: Inter, Arial, sans-serif; background: var(--surface); color: var(--text); }
+#header { min-height: 72px; padding: 0 28px; display: flex; align-items: center; box-shadow: 0 1px 0 rgba(255,255,255,.1); }
+#branding { flex: 1; }
+.fms-admin-brand { display: flex; align-items: center; gap: 12px; color: #fff; }
+.fms-admin-brand strong { display: block; font-size: 17px; letter-spacing: -.02em; }
+.fms-admin-brand small { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #d4dcf2; }
+.fms-admin-mark { display: grid !important; place-items: center; width: 42px; height: 42px; border-radius: 8px; background: #fff; color: #131b2e; }
+.fms-view-system { color: #fff !important; text-decoration: none; border: 1px solid rgba(255,255,255,.55); padding: 8px 12px; border-radius: 6px; font-weight: 700; }
+.breadcrumbs { padding: 13px 28px; }
+.main > .content { padding: 28px; }
+#content { max-width: 1400px; }
+#content h1 { color: #0b1c30 !important; font-size: 28px; font-weight: 750; letter-spacing: -.025em; }
+#content h2, #content h3, #changelist .actions label, .paginator { color: #0b1c30; }
+.module, .inline-group { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: #fff; box-shadow: 0 10px 15px -3px rgba(0,0,0,.035); }
+.module h2, .module caption, .inline-group h2 { background: #131b2e; color: #fff !important; padding: 12px 15px; font-weight: 700; }
+#content-related { border-radius: 9px; background: #fff; border: 1px solid var(--line); }
+.dashboard #content { width: auto; }
+.dashboard .module table th { width: 100%; font-weight: 650; }
+.dashboard .module table td { white-space: nowrap; }
+.results table thead th, .results table thead th a { color: #344055 !important; font-weight: 700; }
+.results table tbody td, .results table tbody th { color: #0b1c30 !important; }
+.results table tbody a { color: #4d159c !important; font-weight: 700; }
+#changelist-filter { background: #fff; color: #0b1c30; }
+#changelist-filter h2 { color: #fff !important; }
+#changelist-filter h3 { color: #354056 !important; }
+#changelist-filter a { color: #4c287e !important; }
+#changelist-filter li.selected a { color: #0b1c30 !important; font-weight: 800; }
+.quiet, .help, .helptext, p.help { color: #4e5b70 !important; }
+input, textarea, select, .vTextField { border: 1px solid var(--line) !important; border-radius: 6px !important; padding: 9px !important; background: var(--surface-low) !important; color: #0b1c30 !important; }
+input:focus, textarea:focus, select:focus { border-color: var(--secondary) !important; box-shadow: 0 0 0 3px rgba(113,42,226,.12); }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 6px; padding: 10px 15px; font-weight: 700; color: #fff; }
+.submit-row { border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.selector { width: 100%; }
+.messagelist li { border-radius: 7px; color: #0b1c30; }
+.object-tools a { border-radius: 6px; color: #fff !important; }
+.paginator { border-radius: 0 0 9px 9px; }
+
+@media (max-width: 767px) {
+  #header { padding: 10px 16px; height: auto; align-items: flex-start; }
+  .fms-admin-brand small, .fms-view-system { display: none; }
+  .main > .content { padding: 18px; }
+  .breadcrumbs { padding: 10px 16px; }
+}

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RMMC-MI Asset Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#dae2fd",
+                    "on-tertiary-fixed-variant": "#574425",
+                    "tertiary-fixed": "#fcdeb5",
+                    "surface-tint": "#565e74",
+                    "surface-dim": "#cbdbf5",
+                    "surface-bright": "#f8f9ff",
+                    "outline-variant": "#c6c6cd",
+                    "on-error": "#ffffff",
+                    "background": "#f8f9ff",
+                    "primary": "#000000",
+                    "error": "#ba1a1a",
+                    "tertiary": "#000000",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container-high": "#dce9ff",
+                    "surface-container-low": "#eff4ff",
+                    "surface-container": "#e5eeff",
+                    "on-error-container": "#93000a",
+                    "on-secondary-fixed-variant": "#5a00c6",
+                    "tertiary-container": "#271901",
+                    "secondary-container": "#8a4cfc",
+                    "on-secondary-container": "#fffbff",
+                    "surface": "#f8f9ff",
+                    "on-surface-variant": "#45464d",
+                    "on-secondary-fixed": "#25005a",
+                    "on-primary-container": "#7c839b",
+                    "tertiary-fixed-dim": "#dec29a",
+                    "secondary-fixed-dim": "#d2bbff",
+                    "inverse-surface": "#213145",
+                    "secondary-fixed": "#eaddff",
+                    "primary-container": "#131b2e",
+                    "on-tertiary-container": "#98805d",
+                    "secondary": "#712ae2",
+                    "outline": "#76777d",
+                    "on-tertiary-fixed": "#271901",
+                    "on-primary": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed": "#131b2e",
+                    "surface-variant": "#d3e4fe",
+                    "on-surface": "#0b1c30",
+                    "inverse-on-surface": "#eaf1ff",
+                    "surface-container-highest": "#d3e4fe",
+                    "inverse-primary": "#bec6e0",
+                    "on-secondary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "on-background": "#0b1c30",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "primary-fixed-dim": "#bec6e0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "md": "16px",
+                    "lg": "24px",
+                    "xl": "40px",
+                    "base": "4px",
+                    "xs": "4px",
+                    "sm": "8px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "mono-label": ["JetBrains Mono"],
+                    "headline-md": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "mono-label": ["13px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-tab {
+            @apply border-b-2 border-primary-container text-primary-container font-bold;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c6c6cd;
+            border-radius: 10px;
+        }
+        .asset-image-container {
+            background: radial-gradient(circle, rgba(239,244,255,1) 0%, rgba(211,228,254,1) 100%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden flex h-screen">
+<!-- Sidebar Navigation Shell -->
+<aside class="bg-surface-container-low dark:bg-surface-container-low text-primary dark:text-primary font-label-md text-label-md h-screen w-64 fixed left-0 top-0 border-r border-outline-variant flex flex-col h-full p-md gap-base overflow-y-auto z-50" id="side-nav">
+<div class="mb-lg px-sm">
+<h1 class="font-headline-sm text-headline-sm font-black text-primary">RMMC-MI</h1>
+<p class="text-on-surface-variant font-label-md">Facility Management</p>
+</div>
+<nav class="flex-1 space-y-1">
+<!-- Asset Registry is the active context -->
+<a class="flex items-center gap-md px-md py-sm transition-all hover:bg-surface-container-high rounded-lg text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-md px-md py-sm transition-all bg-primary-container text-on-primary-container font-bold rounded-lg" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+                Asset Registry
+            </a>
+<a class="flex items-center gap-md px-md py-sm transition-all hover:bg-surface-container-high rounded-lg text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">assignment</span>
+                Work Orders
+            </a>
+<a class="flex items-center gap-md px-md py-sm transition-all hover:bg-surface-container-high rounded-lg text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">rebase_edit</span>
+                Inventory
+            </a>
+<a class="flex items-center gap-md px-md py-sm transition-all hover:bg-surface-container-high rounded-lg text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">psychology</span>
+                Predictive AI
+            </a>
+<a class="flex items-center gap-md px-md py-sm transition-all hover:bg-surface-container-high rounded-lg text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">assessment</span>
+                Reports
+            </a>
+</nav>
+<div class="mt-auto space-y-1">
+<button class="w-full bg-primary-container text-white py-sm rounded-lg font-bold flex items-center justify-center gap-sm mb-md scale-95 active:scale-90 transition-all">
+<span class="material-symbols-outlined">add</span>
+                New Request
+            </button>
+<a class="flex items-center gap-md px-md py-sm transition-all hover:bg-surface-variant rounded-lg text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+<a class="flex items-center gap-md px-md py-sm transition-all hover:bg-surface-variant rounded-lg text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">help</span>
+                Support
+            </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 flex-1 flex flex-col h-full relative overflow-hidden">
+<!-- Top Navigation Bar Shell -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-lowest text-primary dark:text-primary font-body-md text-body-md docked full-width top-0 border-b border-outline-variant flex justify-between items-center px-lg py-sm w-full sticky top-0 z-40">
+<div class="flex items-center gap-lg">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="bg-surface-container-low border-none rounded-full pl-10 pr-lg py-sm text-body-sm w-80 focus:ring-2 focus:ring-primary-container outline-none" placeholder="Search Assets, IDs, or Locations..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="bg-primary-container text-white px-md py-sm rounded-lg font-bold text-label-md transition-colors hover:bg-opacity-90">Create Ticket</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<button class="material-symbols-outlined p-xs hover:bg-surface-container-low transition-colors rounded-full text-on-surface-variant">notifications</button>
+<button class="material-symbols-outlined p-xs hover:bg-surface-container-low transition-colors rounded-full text-on-surface-variant">apps</button>
+<div class="flex items-center gap-sm cursor-pointer ml-sm">
+<img class="w-8 h-8 rounded-full border border-outline-variant" data-alt="Corporate headshot of a professional maintenance manager with short dark hair, wearing a navy blue polo shirt, standing against a neutral grey office background. The lighting is crisp and professional, conveying authority and reliability in a corporate facility management environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpWmR0gkSc0uSR5gTmD5keoMxmljSnxyRsD3gZgvxamxGnn8PNaS_3y3DxIFoLFYKk4J067sZ0-5H7NNnrhfgLBBRyrgMLkaupFJoiVMiY420hRUWhj9o1Qi9zYV-iQyWuhSn82vCT6VuqDshJY3ceJoSSBo5NQPhv8626iSbcbx5rqSii7ZZ4n1toodjFx3U94jfQkJpuCva_W944lPDlnJBy7pKhaNC7MGWSI1jkxk1HQljT5qJPJg"/>
+</div>
+</div>
+</header>
+<!-- Dynamic Header Section -->
+<div class="px-xl py-lg bg-surface flex flex-col gap-md">
+<div class="flex justify-between items-end">
+<div>
+<nav class="flex items-center gap-sm text-label-md text-on-surface-variant mb-base">
+<span>Dashboard</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">Asset Registry</span>
+</nav>
+<h2 class="font-display-lg text-display-lg text-primary">Asset Management</h2>
+</div>
+<div class="flex gap-sm">
+<button class="flex items-center gap-sm px-md py-sm border border-outline-variant bg-white text-label-md rounded-lg hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined">filter_list</span>
+                        Filters
+                    </button>
+<button class="flex items-center gap-sm px-md py-sm border border-outline-variant bg-white text-label-md rounded-lg hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined">file_download</span>
+                        Export PDF
+                    </button>
+</div>
+</div>
+<!-- Tabbed Navigation -->
+<div class="flex border-b border-outline-variant mt-md">
+<button class="tab-btn px-lg py-sm font-label-md active-tab" data-tab="asset-list" onclick="switchTab('asset-list')">Asset List</button>
+<button class="tab-btn px-lg py-sm font-label-md text-on-surface-variant hover:text-primary transition-colors" data-tab="register" onclick="switchTab('register')">Register Asset</button>
+<button class="tab-btn px-lg py-sm font-label-md text-on-surface-variant hover:text-primary transition-colors" data-tab="details" onclick="switchTab('details')">Asset Details</button>
+<button class="tab-btn px-lg py-sm font-label-md text-on-surface-variant hover:text-primary transition-colors" data-tab="qrcode" onclick="switchTab('qrcode')">QR Code</button>
+<button class="tab-btn px-lg py-sm font-label-md text-on-surface-variant hover:text-primary transition-colors" data-tab="history" onclick="switchTab('history')">Maintenance History</button>
+<button class="tab-btn px-lg py-sm font-label-md text-on-surface-variant hover:text-primary transition-colors" data-tab="preventive" onclick="switchTab('preventive')">Preventive Maintenance</button>
+</div>
+</div>
+<!-- Scrollable Content Container -->
+<div class="flex-1 overflow-y-auto px-xl pb-xl custom-scrollbar">
+<!-- Tab: Asset List -->
+<div class="tab-content block" id="tab-asset-list">
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden mt-sm">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low border-b border-outline-variant">
+<tr>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Asset ID</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Name</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Category</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Location</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Status</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md font-mono-label">PLUMB-4022</td>
+<td class="px-lg py-md font-bold text-primary">Ceramic Sink - Unit 4B</td>
+<td class="px-lg py-md">Plumbing Fixtures</td>
+<td class="px-lg py-md">North Wing, Floor 2, Room 204</td>
+<td class="px-lg py-md">
+<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">OPERATIONAL</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md font-mono-label">HVAC-9102</td>
+<td class="px-lg py-md font-bold text-primary">Air Handler 02</td>
+<td class="px-lg py-md">Climate Systems</td>
+<td class="px-lg py-md">Roof Access A, Sect 3</td>
+<td class="px-lg py-md">
+<span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full border border-amber-200">MAINTENANCE DUE</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md font-mono-label">ELEC-2241</td>
+<td class="px-lg py-md font-bold text-primary">Circuit Breaker Panel G1</td>
+<td class="px-lg py-md">Electrical Infrastructure</td>
+<td class="px-lg py-md">Basement Utility Room 01</td>
+<td class="px-lg py-md">
+<span class="bg-red-100 text-red-800 text-[11px] font-bold px-2 py-0.5 rounded-full border border-red-200">CRITICAL ERROR</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">more_vert</button>
+</td>
+</tr>
+<!-- More rows for visual density -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md font-mono-label">LIGHT-1108</td>
+<td class="px-lg py-md font-bold text-primary">LED Panel Cluster - Hallway C</td>
+<td class="px-lg py-md">Lighting</td>
+<td class="px-lg py-md">East Wing, Floor 1</td>
+<td class="px-lg py-md">
+<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">OPERATIONAL</span>
+</td>
+<td class="px-lg py-md text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">more_vert</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Tab: Register Asset -->
+<div class="tab-content hidden" id="tab-register">
+<div class="max-w-3xl mx-auto bg-white border border-outline-variant rounded-xl p-xl mt-sm">
+<h3 class="font-headline-sm mb-lg border-b border-outline-variant pb-md">Equipment Registration</h3>
+<form class="grid grid-cols-2 gap-lg">
+<div class="col-span-2">
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Asset Name</label>
+<input class="w-full border-outline-variant rounded-lg px-md py-sm focus:ring-primary-container" placeholder="e.g. Industrial Condenser Unit 4" type="text"/>
+</div>
+<div>
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Category</label>
+<select class="w-full border-outline-variant rounded-lg px-md py-sm">
+<option>Plumbing</option>
+<option>HVAC</option>
+<option>Electrical</option>
+<option>Security</option>
+</select>
+</div>
+<div>
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Department</label>
+<input class="w-full border-outline-variant rounded-lg px-md py-sm" placeholder="Facilities Management" type="text"/>
+</div>
+<div class="col-span-2 grid grid-cols-3 gap-md">
+<div>
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Building</label>
+<input class="w-full border-outline-variant rounded-lg px-md py-sm" placeholder="North Wing" type="text"/>
+</div>
+<div>
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Floor</label>
+<input class="w-full border-outline-variant rounded-lg px-md py-sm" placeholder="Level 02" type="text"/>
+</div>
+<div>
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Room</label>
+<input class="w-full border-outline-variant rounded-lg px-md py-sm" placeholder="A-402" type="text"/>
+</div>
+</div>
+<div>
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Serial Number</label>
+<input class="w-full border-outline-variant rounded-lg px-md py-sm" placeholder="SN-8829-XJ-01" type="text"/>
+</div>
+<div>
+<label class="block text-label-md font-bold text-on-surface-variant mb-xs">Installation Date</label>
+<input class="w-full border-outline-variant rounded-lg px-md py-sm" type="date"/>
+</div>
+<div class="col-span-2 flex justify-end gap-md mt-lg">
+<button class="px-lg py-sm border border-outline-variant rounded-lg text-label-md font-bold hover:bg-surface-container-low transition-all" type="button">Cancel</button>
+<button class="px-xl py-sm bg-primary-container text-white rounded-lg text-label-md font-bold hover:bg-opacity-90 shadow-sm transition-all" type="submit">Save Asset</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Tab: Asset Details -->
+<div class="tab-content hidden" id="tab-details">
+<div class="grid grid-cols-12 gap-lg mt-sm">
+<div class="col-span-4 space-y-lg">
+<div class="asset-image-container border border-outline-variant rounded-xl p-md flex items-center justify-center">
+<img class="w-full h-auto rounded-lg shadow-sm" data-alt="High-resolution commercial ceramic sink installed in a modern facility washroom. The sink is pristine white porcelain, featuring a industrial-grade stainless steel faucet. The lighting is clinical and bright, showcasing the asset in a high-contrast environment typical of architectural maintenance catalogs. Background shows subtle grey subway tiles." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiFfmRhm7MuXXDj-Ci9i8xV33LTrnI8ZgtL5Ar4f8KlKoGPFfrqBIuWdpA17-aCqD8aO_Tsc33qUtbe9UWL64jfqsqYmkE8x3Bubyd9KAAKGHBA3Lsk0ctMfk4ZB2xG2Xl7gLX7QhmbIyQ4BeyTTULLRNmUoLA4iMc4OmuBFQHvDk-L72JonL6DjS_8qCMnii6PN97Bs0Y68Y6zfXatNVOUkfd1ZtBtaWplbYS8N7Z6iPYlvt9bbuQtQ"/>
+</div>
+<div class="bg-white border border-outline-variant rounded-xl p-lg">
+<h4 class="font-bold text-label-md text-on-surface-variant mb-md uppercase tracking-wider">Quick Info</h4>
+<div class="space-y-sm">
+<div class="flex justify-between">
+<span class="text-body-sm text-on-surface-variant">Model No.</span>
+<span class="text-body-sm font-bold">PORCELAIN-X100</span>
+</div>
+<div class="flex justify-between">
+<span class="text-body-sm text-on-surface-variant">Manufacturer</span>
+<span class="text-body-sm font-bold">Standard Supply Co.</span>
+</div>
+<div class="flex justify-between">
+<span class="text-body-sm text-on-surface-variant">Warranty End</span>
+<span class="text-body-sm font-bold text-error">Oct 12, 2024</span>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-8 bg-white border border-outline-variant rounded-xl p-xl">
+<div class="flex justify-between items-start mb-xl">
+<div>
+<span class="text-mono-label text-on-surface-variant bg-surface-container px-sm py-xs rounded">PLUMB-4022</span>
+<h3 class="font-display-lg text-primary mt-sm">Ceramic Sink - North Wing 204</h3>
+<p class="text-on-surface-variant mt-xs">Commercial Grade High-Density Porcelain Base</p>
+</div>
+<span class="bg-emerald-100 text-emerald-800 text-label-md font-bold px-md py-sm rounded-lg border border-emerald-200">ACTIVE SYSTEM</span>
+</div>
+<div class="grid grid-cols-2 gap-xl">
+<div>
+<h4 class="font-bold text-label-md text-on-surface-variant mb-md border-b border-outline-variant pb-xs">TECHNICAL SPECIFICATIONS</h4>
+<ul class="space-y-sm">
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">straighten</span>
+<span class="text-body-sm"><b class="font-semibold">Dimensions:</b> 22" x 18" x 8"</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">layers</span>
+<span class="text-body-sm"><b class="font-semibold">Material:</b> Vitreous China</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">water_drop</span>
+<span class="text-body-sm"><b class="font-semibold">Flow Rate:</b> 1.5 GPM (Aerated)</span>
+</li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold text-label-md text-on-surface-variant mb-md border-b border-outline-variant pb-xs">LOGISTICS DATA</h4>
+<ul class="space-y-sm">
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">calendar_today</span>
+<span class="text-body-sm"><b class="font-semibold">Installed:</b> June 14, 2021</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">person</span>
+<span class="text-body-sm"><b class="font-semibold">Assigned:</b> J. Mitchell (Plumbing Lead)</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">history</span>
+<span class="text-body-sm"><b class="font-semibold">Life Cycle:</b> 10-15 Years</span>
+</li>
+</ul>
+</div>
+</div>
+<div class="mt-xl p-md bg-surface-container-low rounded-lg border-l-4 border-primary-container">
+<div class="flex items-center gap-sm text-primary-container font-bold mb-xs">
+<span class="material-symbols-outlined">info</span>
+                                Service Note
+                            </div>
+<p class="text-body-sm text-on-surface">Last inspection detected minor mineral build-up on aerator. Clean recommended during next Q3 cycle.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Tab: QR Code -->
+<div class="tab-content hidden" id="tab-qrcode">
+<div class="max-w-md mx-auto mt-sm bg-white border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+<div class="bg-primary-container p-lg text-white text-center">
+<h4 class="font-headline-sm">Asset Identity Tag</h4>
+<p class="text-label-md opacity-80 mt-xs">ID: PLUMB-4022</p>
+</div>
+<div class="p-xl flex flex-col items-center">
+<div class="w-64 h-64 border-4 border-surface-container p-md rounded-xl mb-xl">
+<!-- Placeholder for QR Code Visual -->
+<div class="w-full h-full bg-on-surface flex items-center justify-center relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+<div class="grid grid-cols-4 grid-rows-4 gap-1 p-2 w-full h-full">
+<div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div><div class="bg-transparent"></div>
+<div class="bg-white"></div><div class="bg-transparent"></div><div class="bg-white"></div><div class="bg-white"></div>
+<div class="bg-white"></div><div class="bg-white"></div><div class="bg-transparent"></div><div class="bg-white"></div>
+<div class="bg-transparent"></div><div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div>
+</div>
+<span class="absolute text-[8px] font-mono-label text-white bottom-1 right-1 opacity-50">VERIFIED QR</span>
+</div>
+</div>
+<div class="text-center mb-xl">
+<p class="font-bold text-primary">Scan to Log Maintenance</p>
+<p class="text-body-sm text-on-surface-variant">Scanning this code opens the mobile checklist for this specific asset.</p>
+</div>
+<button class="w-full flex items-center justify-center gap-sm bg-surface-container-high text-primary-container font-bold py-md rounded-lg border border-outline-variant hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined">print</span>
+                            Print Physical Tag
+                        </button>
+</div>
+</div>
+</div>
+<!-- Tab: History -->
+<div class="tab-content hidden" id="tab-history">
+<div class="bg-white border border-outline-variant rounded-xl mt-sm">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center">
+<h4 class="font-bold">Maintenance Timeline</h4>
+<div class="flex gap-md">
+<span class="flex items-center gap-xs text-label-md"><div class="w-3 h-3 bg-emerald-500 rounded-full"></div> Completed</span>
+<span class="flex items-center gap-xs text-label-md"><div class="w-3 h-3 bg-amber-500 rounded-full"></div> Scheduled</span>
+</div>
+</div>
+<div class="p-xl space-y-xl relative">
+<!-- Vertical line -->
+<div class="absolute left-[47px] top-10 bottom-10 w-0.5 bg-outline-variant"></div>
+<!-- Timeline Item 1 -->
+<div class="flex gap-xl relative">
+<div class="z-10 bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<div class="bg-surface-container-low p-md rounded-xl border border-outline-variant flex-1">
+<div class="flex justify-between items-start mb-base">
+<h5 class="font-bold text-primary">Bi-Annual Inspection</h5>
+<span class="text-label-md text-on-surface-variant">Dec 04, 2023</span>
+</div>
+<p class="text-body-sm text-on-surface">Standard plumbing check. Aerator cleaned and sealants verified. No leaks found.</p>
+<div class="mt-md flex items-center gap-sm">
+<img class="w-6 h-6 rounded-full" data-alt="Portrait of a professional plumbing technician in a grey work uniform with a name badge. He is smiling warmly, conveying trust and expertise. The lighting is natural and balanced, with a workshop background softly blurred." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmh_xV_-AilePy_pEi4Ju3vpyWgMYhcsOOTgaG3g6Onm5enKQ4ilezZJ6Np0CUT5D8ifsVTK7zb1XowIrb13L_Qc7ce5Q9PmSrs3TaMAO1G4XN-ecjBuLy2lfHVCNVst9eKe-bASjcHcVm-1ICwzkqDUrtVin_-snfssJqAbWe6AthgjCc_l2v8CXPVTMHyG22pm5c28-C95rIEqqQhySVUwYaj1YtY0tbejKVuIFocpm5RkxSY6Vlag"/>
+<span class="text-label-md font-semibold text-on-surface-variant">Mike Henderson (Technician)</span>
+</div>
+</div>
+</div>
+<!-- Timeline Item 2 -->
+<div class="flex gap-xl relative">
+<div class="z-10 bg-amber-500 text-white w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">build</span>
+</div>
+<div class="bg-surface-container-low p-md rounded-xl border border-outline-variant flex-1">
+<div class="flex justify-between items-start mb-base">
+<h5 class="font-bold text-primary">Emergency Repair: Gasket Leak</h5>
+<span class="text-label-md text-on-surface-variant">Aug 15, 2023</span>
+</div>
+<p class="text-body-sm text-on-surface">Replaced supply line gasket after floor water reporting. Asset returned to service in 45 mins.</p>
+<div class="mt-md flex items-center gap-sm">
+<img class="w-6 h-6 rounded-full" data-alt="Portrait of a senior facilities manager in a crisp light blue shirt, looking professional and experienced. He has short grey hair and a calm, reliable expression. Studio lighting highlights his features clearly against a neutral professional background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6xhwLFnoaXaA9p6O86n1V-VK_8PxhhNOxvvv5tCT9pN0rtVUofsCulQscNwj2-eJyxRC5D2QMyrFbIBmWlTLDUt2wujSJgF382Nm0By3cfR8_k7FMBRtsEce4WUsawkCbrUGBwhVospSnLlLhYVdEOBlzkLT9PM3bPywX3mttRzxxG92oFeEN8uB87-BL79AO2WCRtOzBrq2i-kb5-20x5DV48KxNyZlTPxIxhj2O6lcmPTUNQVpUTQ"/>
+<span class="text-label-md font-semibold text-on-surface-variant">David Chen (Approver)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tab: Preventive Maintenance -->
+<div class="tab-content hidden" id="tab-preventive">
+<div class="grid grid-cols-2 gap-lg mt-sm">
+<div class="bg-white border border-outline-variant rounded-xl p-lg">
+<div class="flex items-center gap-md mb-lg">
+<div class="w-12 h-12 bg-primary-container text-white rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined">event_repeat</span>
+</div>
+<div>
+<h4 class="font-bold">Next Scheduled Task</h4>
+<p class="text-body-sm text-on-surface-variant">Recurring Preventive Cycle</p>
+</div>
+</div>
+<div class="p-lg bg-surface-container-low border border-outline-variant rounded-xl mb-lg">
+<div class="flex justify-between items-center mb-md">
+<span class="text-label-md font-bold text-primary">Annual Pressure Test</span>
+<span class="bg-primary-fixed text-on-primary-fixed text-[11px] font-black px-2 py-0.5 rounded">PRIORITY: MED</span>
+</div>
+<div class="flex items-center gap-lg">
+<div class="text-center pr-lg border-r border-outline-variant">
+<p class="text-headline-md text-primary">12</p>
+<p class="text-[10px] font-bold text-on-surface-variant uppercase">Days Left</p>
+</div>
+<div>
+<p class="text-body-sm"><b class="font-semibold">Date:</b> June 14, 2024</p>
+<p class="text-body-sm"><b class="font-semibold">Assigned To:</b> Plumbing Team Alpha</p>
+</div>
+</div>
+</div>
+<button class="w-full bg-primary text-white py-sm rounded-lg font-bold hover:bg-opacity-80 transition-all">Reschedule Task</button>
+</div>
+<div class="bg-[#fef9ff] border border-purple-100 rounded-xl p-lg relative overflow-hidden">
+<!-- AI Insight Badge -->
+<div class="absolute top-0 right-0 p-4">
+<span class="flex items-center gap-xs text-[10px] font-black text-secondary bg-white px-2 py-1 rounded-full shadow-sm border border-secondary-container">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+                                PREDICTIVE AI
+                            </span>
+</div>
+<div class="flex items-center gap-md mb-lg">
+<div class="w-12 h-12 bg-secondary text-white rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined">psychology</span>
+</div>
+<div>
+<h4 class="font-bold text-secondary">Maintenance Insight</h4>
+<p class="text-body-sm text-on-tertiary-container">Data-driven recommendation</p>
+</div>
+</div>
+<div class="p-md bg-white border border-secondary-container rounded-xl">
+<p class="text-body-sm leading-relaxed mb-md">
+                                Analysis of water usage patterns for Unit 4B suggests a <b>84% probability</b> of aerator failure within the next 45 days due to increased sediment load detected in regional supply.
+                            </p>
+<div class="flex flex-col gap-sm">
+<p class="text-label-md font-bold text-secondary">Suggested Action:</p>
+<div class="flex items-center gap-md p-sm bg-secondary-fixed rounded-lg border border-secondary-container">
+<span class="material-symbols-outlined text-secondary">add_task</span>
+<span class="text-body-sm font-semibold">Deploy Aerator Kit Early</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-lg bg-secondary text-white py-sm rounded-lg font-bold hover:opacity-90 transition-all flex items-center justify-center gap-sm">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+                            Automate Schedule
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Interactive Logic -->
+<script>
+        function switchTab(tabId) {
+            // Hide all content
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+            contents.forEach(content => content.classList.remove('block'));
+
+            // Show selected content
+            const activeContent = document.getElementById('tab-' + tabId);
+            activeContent.classList.remove('hidden');
+            activeContent.classList.add('block');
+
+            // Update tab button styles
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active-tab');
+                btn.classList.add('text-on-surface-variant');
+            });
+
+            const activeBtn = document.querySelector(`[data-tab="${tabId}"]`);
+            activeBtn.classList.add('active-tab');
+            activeBtn.classList.remove('text-on-surface-variant');
+        }
+
+        // Initialize micro-interactions
+        document.querySelectorAll('button, a').forEach(el => {
+            el.addEventListener('mousedown', () => el.style.opacity = '0.8');
+            el.addEventListener('mouseup', () => el.style.opacity = '1');
+            el.addEventListener('mouseleave', () => el.style.opacity = '1');
+        });
+    </script>
+</body></html>
