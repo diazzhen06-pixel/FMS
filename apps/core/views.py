@@ -123,7 +123,7 @@ def system_admin_dashboard(request):
     total_users = active_users + inactive_users
     unassigned_users = User.objects.filter(groups=None, is_superuser=False).distinct()
     role_counts = [{'label': group.name, 'value': group.user_set.count()} for group in Group.objects.order_by('name')]
-    max_role = max((item['value'] for item in role_counts), default=1)
+    max_role = max((item['value'] for item in role_counts), default=0) or 1
     for item in role_counts:
         item['percent'] = round(item['value'] / max_role * 100)
     ticket_count = MaintenanceTicket.objects.count()

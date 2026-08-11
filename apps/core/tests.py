@@ -11,6 +11,17 @@ from apps.messaging.models import TicketMessage
 from apps.technicians.models import TechnicianProfile, WorkOrder
 
 
+class EmptyDashboardTests(TestCase):
+    def test_system_dashboard_handles_roles_without_assigned_users(self):
+        administrator = get_user_model().objects.create_superuser('empty-admin', password='testpass123')
+        self.client.force_login(administrator)
+
+        response = self.client.get(reverse('core:system_admin_dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(all(item['percent'] == 0 for item in response.context['role_counts']))
+
+
 class WorkflowRBACTests(TestCase):
     def setUp(self):
         User = get_user_model()
