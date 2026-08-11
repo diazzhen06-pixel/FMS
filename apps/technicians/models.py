@@ -23,7 +23,7 @@ class TechnicianProfile(models.Model):
 
 
 class WorkOrder(models.Model):
-    STATUS_CHOICES = [(v, v) for v in ('Assigned', 'Accepted', 'Rejected', 'Inspection Ongoing', 'Repair Ongoing', 'Waiting for Materials', 'Completed', 'Returned')]
+    STATUS_CHOICES = [(v, v) for v in ('Assigned', 'Accepted', 'Rejected', 'Inspection Ongoing', 'Repair Ongoing', 'Waiting for Materials', 'Recommended for Replacement', 'Escalated', 'Completed', 'Returned')]
     number = models.CharField(max_length=64, unique=True, blank=True)
     ticket = models.OneToOneField(MaintenanceTicket, on_delete=models.CASCADE, related_name='work_order')
     technician = models.ForeignKey(TechnicianProfile, on_delete=models.PROTECT, related_name='work_orders')
@@ -37,7 +37,11 @@ class WorkOrder(models.Model):
     materials_used = models.TextField(blank=True)
     completion_summary = models.TextField(blank=True)
     rejection_reason = models.TextField(blank=True)
+    completion_evidence = models.ImageField(upload_to='work_orders/completion/', blank=True)
     assigned_at = models.DateTimeField(auto_now_add=True)
+    inspection_started_at = models.DateTimeField(null=True, blank=True)
+    repair_started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def save(self, *args, **kwargs):

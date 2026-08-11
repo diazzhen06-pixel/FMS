@@ -6,13 +6,16 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.http import HttpResponse
+from django.http import HttpResponse, Http404
+from django.http import FileResponse
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 import secrets
 from io import BytesIO
 import segno
+import mimetypes
 
 from apps.assets.models import Asset, AssetCategory
 from apps.audit_logs.models import AuditLog
@@ -196,10 +199,44 @@ def _can_view_ticket(user, ticket):
         return True
     if ticket.route_type == 'IT' and user.has_role(ROLES['MIS_ADMINISTRATOR']):
         return True
+    if user.has_role(ROLES['PROPERTY_CUSTODIAN']) and (
+        ticket.status == 'Awaiting Asset Verification' or ticket.report_type != 'REGISTERED'
+    ):
+        return True
     try:
         return ticket.work_order.technician.user_id == user.id
     except WorkOrder.DoesNotExist:
         return False
+
+
+@login_required
+def ticket_evidence(request, ticket_number):
+    ticket = get_object_or_404(MaintenanceTicket, ticket_number=ticket_number)
+    if not _can_view_ticket(request.user, ticket):
+        raise PermissionDenied('You are not authorized to view evidence for this ticket.')
+    if not ticket.evidence:
+        raise Http404('No evidence is attached to this ticket.')
+    content_type = mimetypes.guess_type(ticket.evidence.name)[0] or 'application/octet-stream'
+    response = FileResponse(ticket.evidence.open('rb'), content_type=content_type)
+    response['Content-Disposition'] = f'inline; filename="{ticket.ticket_number}-evidence"'
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'private, no-store, max-age=0'
+    return response
+
+
+@login_required
+def ticket_message_attachment(request, message_id):
+    message = get_object_or_404(TicketMessage.objects.select_related('ticket'), pk=message_id)
+    if not _can_message_ticket(request.user, message.ticket):
+        raise PermissionDenied('You are not authorized to view this ticket attachment.')
+    if not message.attachment:
+        raise Http404('No attachment is available.')
+    content_type = mimetypes.guess_type(message.attachment.name)[0] or 'application/octet-stream'
+    response = FileResponse(message.attachment.open('rb'), content_type=content_type)
+    response['Content-Disposition'] = 'inline'
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'private, no-store, max-age=0'
+    return response
 
 
 @login_required
@@ -390,6 +427,8 @@ def officer_ticket_review(request, ticket_number):
     assignment_form = AssignmentForm(request.POST or None, route_type=ticket.route_type)
     priority_score = ticket.priority_suggestion()
     ai_analysis = analyze_ticket(ticket)
+    work_order = WorkOrder.objects.filter(ticket=ticket).select_related('technician__user').first()
+    decision_error = None
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'review' and review_form.is_valid():
@@ -405,7 +444,7 @@ def officer_ticket_review(request, ticket_number):
                 })
                 change_ticket_status(request, ticket, 'Under Review', ticket.officer_remarks)
                 return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
-        elif action == 'assign' and assignment_form.is_valid():
+        elif action == 'assign' and assignment_form.is_valid() and ticket.status in {'Submitted', 'Asset Verified', 'Under Review', 'Reopened', 'Reassigned'}:
             technician = assignment_form.cleaned_data['technician']
             work_order, _ = WorkOrder.objects.update_or_create(ticket=ticket, defaults={'technician': technician, 'assigned_by': request.user, 'status': 'Assigned'})
             change_ticket_status(request, ticket, 'Assigned', f'Assigned to {technician.name}.')
@@ -415,9 +454,47 @@ def officer_ticket_review(request, ticket_number):
             change_ticket_status(request, ticket, 'Rejected', request.POST.get('remarks', 'Rejected by reviewing officer.'))
         elif action == 'approve_completion' and ticket.status == 'Completed':
             change_ticket_status(request, ticket, 'For Requester Confirmation', 'Completion approved by authorized officer.')
+        elif action in {'approve_replacement', 'authorize_repair', 'request_inspection'} and ticket.status == 'Recommended for Replacement':
+            justification = request.POST.get('replacement_justification', '').strip()
+            if not justification:
+                decision_error = 'A documented justification is required for the replacement decision.'
+            else:
+                decisions = {
+                    'approve_replacement': ('APPROVED', 'Replacement Approved', 'Replacement approved by the responsible officer.'),
+                    'authorize_repair': ('REPAIR', 'Repair Ongoing', 'Repair authorized instead of replacement.'),
+                    'request_inspection': ('MORE_INFO', 'Inspection Ongoing', 'Additional inspection requested before replacement decision.'),
+                }
+                decision, next_status, note = decisions[action]
+                ticket.replacement_decision = decision
+                ticket.replacement_justification = justification
+                ticket.replacement_decided_at = timezone.now()
+                ticket.replacement_decided_by = request.user
+                ticket.save(update_fields=['replacement_decision', 'replacement_justification', 'replacement_decided_at', 'replacement_decided_by', 'updated_at'])
+                if work_order and decision in {'REPAIR', 'MORE_INFO'}:
+                    work_order.status = 'Repair Ongoing' if decision == 'REPAIR' else 'Inspection Ongoing'
+                    work_order.save(update_fields=['status', 'updated_at'])
+                    Notification.objects.create(user=work_order.technician.user, message=f'{ticket.ticket_number}: {note}', url=f'/technician/work-orders/{work_order.number}/')
+                if decision == 'APPROVED':
+                    for custodian in Group.objects.get_or_create(name=ROLES['PROPERTY_CUSTODIAN'])[0].user_set.filter(is_active=True):
+                        Notification.objects.create(user=custodian, message=f'{ticket.ticket_number}: asset replacement approved for review.', url='/property/assets/')
+                change_ticket_status(request, ticket, next_status, f'{note} {justification}')
+                audit(request, 'REPLACEMENT_DECISION', ticket, {'decision': decision, 'justification': justification})
+                return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
+        elif action == 'request_rework' and ticket.status == 'Completed' and work_order:
+            remarks = request.POST.get('rework_remarks', '').strip()
+            if not remarks:
+                decision_error = 'Explain what must be corrected before returning the work order.'
+            else:
+                work_order.status = 'Repair Ongoing'
+                work_order.save(update_fields=['status', 'updated_at'])
+                change_ticket_status(request, ticket, 'Repair Ongoing', f'Officer requested rework: {remarks}')
+                Notification.objects.create(user=work_order.technician.user, message=f'Rework requested for {work_order.number}: {remarks}', url=f'/technician/work-orders/{work_order.number}/')
+                audit(request, 'WORK_ORDER_REWORK_REQUESTED', work_order, {'remarks': remarks})
+                return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
         if action != 'review':
-            return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
-    return render(request, 'core/officer_review.html', {'ticket': ticket, 'review_form': review_form, 'assignment_form': assignment_form, 'priority_score': priority_score, 'ai_analysis': ai_analysis})
+            if not decision_error:
+                return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
+    return render(request, 'core/officer_review.html', {'ticket': ticket, 'review_form': review_form, 'assignment_form': assignment_form, 'priority_score': priority_score, 'ai_analysis': ai_analysis, 'work_order': work_order, 'decision_error': decision_error})
 
 
 @role_required(ROLES['FACILITY_TECHNICIAN'], ROLES['MIS_TECHNICIAN'])
@@ -448,24 +525,73 @@ def technician_work_order(request, work_order_number):
     work_order = get_object_or_404(WorkOrder.objects.select_related('ticket', 'ticket__asset'), number=work_order_number, technician=profile)
     if work_order.ticket.route_type != profile.technician_type:
         raise PermissionDenied('Technician type does not match this work order route.')
-    form = WorkOrderUpdateForm(request.POST or None, instance=work_order)
+    form = WorkOrderUpdateForm(request.POST or None, request.FILES or None, instance=work_order)
+    workflow_error = None
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'reject':
-            work_order.status = 'Rejected'
-            work_order.rejection_reason = request.POST.get('rejection_reason', '')
-            work_order.save()
-            change_ticket_status(request, work_order.ticket, 'Under Review', work_order.rejection_reason)
-        elif action in {'accept', 'inspect', 'repair', 'complete'} and form.is_valid():
-            form.save()
-            transitions = {'accept': ('Accepted', 'Accepted'), 'inspect': ('Inspection Ongoing', 'Inspection Ongoing'), 'repair': ('Repair Ongoing', 'Repair Ongoing'), 'complete': ('Completed', 'Completed')}
-            work_status, ticket_status = transitions[action]
-            work_order.status = work_status
-            work_order.save(update_fields=['status', 'updated_at'])
-            change_ticket_status(request, work_order.ticket, ticket_status, f'Work order {work_status.lower()}.')
-            audit(request, 'WORK_ORDER_UPDATED', work_order, {'status': work_status})
-        return redirect('core:technician_work_order', work_order_number=work_order.number)
-    return render(request, 'core/workorder_detail.html', {'work_order': work_order, 'form': form})
+            reason = request.POST.get('rejection_reason', '').strip()
+            if work_order.status != 'Assigned':
+                workflow_error = 'Only a newly assigned work order can be rejected.'
+            elif not reason:
+                workflow_error = 'A rejection reason is required.'
+            else:
+                work_order.status, work_order.rejection_reason = 'Rejected', reason
+                work_order.save(update_fields=['status', 'rejection_reason', 'updated_at'])
+                change_ticket_status(request, work_order.ticket, 'Under Review', reason)
+                audit(request, 'WORK_ORDER_REJECTED', work_order, {'reason': reason})
+                return redirect('core:technician_work_order', work_order_number=work_order.number)
+        else:
+            transitions = {
+                'accept': ({'Assigned'}, 'Accepted', 'Accepted'),
+                'inspect': ({'Accepted'}, 'Inspection Ongoing', 'Inspection Ongoing'),
+                'repair': ({'Inspection Ongoing', 'Waiting for Materials'}, 'Repair Ongoing', 'Repair Ongoing'),
+                'wait_materials': ({'Inspection Ongoing', 'Repair Ongoing'}, 'Waiting for Materials', 'Waiting for Materials'),
+                'recommend_replacement': ({'Inspection Ongoing', 'Repair Ongoing'}, 'Recommended for Replacement', 'Recommended for Replacement'),
+                'escalate': ({'Accepted', 'Inspection Ongoing', 'Repair Ongoing', 'Waiting for Materials'}, 'Escalated', 'Escalated'),
+                'complete': ({'Repair Ongoing'}, 'Completed', 'Completed'),
+            }
+            transition = transitions.get(action)
+            if not transition:
+                workflow_error = 'Unsupported work-order action.'
+            elif work_order.status not in transition[0]:
+                workflow_error = f'This action is not available while the work order is {work_order.status}.'
+            elif form.is_valid():
+                if action == 'complete' and not form.cleaned_data.get('completion_summary', '').strip():
+                    form.add_error('completion_summary', 'Enter a completion summary before marking this work complete.')
+                elif action in {'recommend_replacement', 'escalate'} and not form.cleaned_data.get('findings', '').strip():
+                    form.add_error('findings', 'Record technical findings before making this recommendation.')
+                else:
+                    form.save()
+                    _, work_status, ticket_status = transition
+                    work_order.status = work_status
+                    update_fields = ['status', 'updated_at']
+                    if action == 'inspect' and not work_order.inspection_started_at:
+                        work_order.inspection_started_at = timezone.now(); update_fields.append('inspection_started_at')
+                    if action == 'repair' and not work_order.repair_started_at:
+                        work_order.repair_started_at = timezone.now(); update_fields.append('repair_started_at')
+                    if action == 'complete':
+                        work_order.completed_at = timezone.now(); update_fields.append('completed_at')
+                    work_order.save(update_fields=update_fields)
+                    change_ticket_status(request, work_order.ticket, ticket_status, f'Work order {work_status.lower()}.')
+                    audit(request, 'WORK_ORDER_UPDATED', work_order, {'status': work_status, 'action': action})
+                    return redirect('core:technician_work_order', work_order_number=work_order.number)
+    return render(request, 'core/workorder_detail.html', {'work_order': work_order, 'form': form, 'workflow_error': workflow_error})
+
+
+@login_required
+def work_order_completion_evidence(request, work_order_number):
+    work_order = get_object_or_404(WorkOrder.objects.select_related('ticket'), number=work_order_number)
+    if not _can_view_ticket(request.user, work_order.ticket):
+        raise PermissionDenied('You are not authorized to view completion evidence for this work order.')
+    if not work_order.completion_evidence:
+        raise Http404('No completion evidence is attached.')
+    content_type = mimetypes.guess_type(work_order.completion_evidence.name)[0] or 'application/octet-stream'
+    response = FileResponse(work_order.completion_evidence.open('rb'), content_type=content_type)
+    response['Content-Disposition'] = 'inline'
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'private, no-store, max-age=0'
+    return response
 
 
 def _can_message_ticket(user, ticket):

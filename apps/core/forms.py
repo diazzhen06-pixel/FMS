@@ -50,8 +50,17 @@ class AssignmentForm(forms.Form):
 class WorkOrderUpdateForm(forms.ModelForm):
     class Meta:
         model = WorkOrder
-        fields = ('findings', 'probable_cause', 'repairability', 'safety_risk', 'repair_actions', 'materials_used', 'completion_summary')
-        widgets = {field: forms.Textarea(attrs={'rows': 3}) for field in fields}
+        fields = ('findings', 'probable_cause', 'repairability', 'safety_risk', 'repair_actions', 'materials_used', 'completion_summary', 'completion_evidence')
+        widgets = {field: forms.Textarea(attrs={'rows': 3}) for field in fields if field != 'completion_evidence'}
+
+    def clean_completion_evidence(self):
+        upload = self.cleaned_data.get('completion_evidence')
+        if upload and hasattr(upload, 'size'):
+            if upload.size > 5 * 1024 * 1024:
+                raise forms.ValidationError('Completion image must not exceed 5 MB.')
+            if getattr(upload, 'content_type', '') not in {'image/jpeg', 'image/png', 'image/webp'}:
+                raise forms.ValidationError('Upload a JPG, PNG, or WebP image.')
+        return upload
 
 
 class AssetVerificationForm(forms.Form):

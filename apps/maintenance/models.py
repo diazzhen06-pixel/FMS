@@ -17,7 +17,7 @@ class IssueCategory(models.Model):
 
 
 class MaintenanceTicket(models.Model):
-    STATUS_CHOICES = [(v, v) for v in ('Draft', 'Submitted', 'Awaiting Asset Verification', 'Asset Verified', 'Under Review', 'Assigned', 'Accepted', 'Inspection Ongoing', 'Repair Ongoing', 'Waiting for Materials', 'Recommended for Replacement', 'Completed', 'For Requester Confirmation', 'Closed', 'Reopened', 'Reassigned', 'Escalated', 'Rejected', 'Cancelled')]
+    STATUS_CHOICES = [(v, v) for v in ('Draft', 'Submitted', 'Awaiting Asset Verification', 'Asset Verified', 'Under Review', 'Assigned', 'Accepted', 'Inspection Ongoing', 'Repair Ongoing', 'Waiting for Materials', 'Recommended for Replacement', 'Replacement Approved', 'Completed', 'For Requester Confirmation', 'Closed', 'Reopened', 'Reassigned', 'Escalated', 'Rejected', 'Cancelled')]
     LEVEL_CHOICES = [(v, v) for v in ('Low', 'Medium', 'High', 'Critical')]
     IMPACT_CHOICES = [(v, v) for v in ('None', 'Limited', 'Partial Disruption', 'Full Disruption')]
     REPORT_TYPE_CHOICES = [('REGISTERED', 'Search Registered Asset'), ('UNREGISTERED', 'Asset Not Registered'), ('LOCATION', 'Location-Based Concern')]
@@ -43,6 +43,10 @@ class MaintenanceTicket(models.Model):
     severity = models.CharField(max_length=20, choices=LEVEL_CHOICES, blank=True)
     priority = models.CharField(max_length=20, choices=LEVEL_CHOICES, blank=True)
     officer_remarks = models.TextField(blank=True)
+    replacement_decision = models.CharField(max_length=20, choices=[('APPROVED', 'Replacement Approved'), ('REPAIR', 'Continue Repair'), ('MORE_INFO', 'Additional Inspection Required')], blank=True)
+    replacement_justification = models.TextField(blank=True)
+    replacement_decided_at = models.DateTimeField(null=True, blank=True)
+    replacement_decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='replacement_decisions')
     status = models.CharField(max_length=40, choices=STATUS_CHOICES, default='Submitted')
     evidence = models.ImageField(upload_to='tickets/', blank=True)
     reported_at = models.DateTimeField(auto_now_add=True)

@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
+from django.test import override_settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 
@@ -9,6 +11,7 @@ from apps.assets.models import Asset, AssetCategory
 from apps.maintenance.models import IssueCategory, MaintenanceTicket
 from apps.messaging.models import TicketMessage
 from apps.technicians.models import TechnicianProfile, WorkOrder
+import tempfile
 
 
 class EmptyDashboardTests(TestCase):
@@ -49,6 +52,23 @@ class WorkflowRBACTests(TestCase):
         self.assertEqual(self.client.get(reverse('core:requester_ticket_details', args=[self.ticket.ticket_number])).status_code, 200)
         self.client.force_login(self.other_requester)
         self.assertEqual(self.client.get(reverse('core:requester_ticket_details', args=[self.ticket.ticket_number])).status_code, 403)
+
+    def test_ticket_evidence_is_restricted_to_authorized_participants(self):
+        image = SimpleUploadedFile('evidence.png', b'\x89PNG\r\n\x1a\n', content_type='image/png')
+        with tempfile.TemporaryDirectory() as media_root, override_settings(MEDIA_ROOT=media_root):
+            self.ticket.evidence.save('evidence.png', image, save=True)
+            url = reverse('core:ticket_evidence', args=[self.ticket.ticket_number])
+            self.client.force_login(self.requester)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
+            b''.join(response.streaming_content)
+            self.client.force_login(self.other_requester)
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.client.force_login(self.officer)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            b''.join(response.streaming_content)
 
     def test_requester_cannot_open_officer_queue(self):
         self.client.force_login(self.requester)
@@ -118,12 +138,42 @@ class WorkflowRBACTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.ticket.priority, 'Low')
 
+    def test_officer_documents_replacement_decision(self):
+        order = WorkOrder.objects.create(ticket=self.ticket, technician=self.technician, assigned_by=self.officer, status='Recommended for Replacement', findings='Severe corrosion')
+        self.ticket.status = 'Recommended for Replacement'
+        self.ticket.save()
+        self.client.force_login(self.officer)
+        url = reverse('core:officer_ticket_review', args=[self.ticket.ticket_number])
+        response = self.client.post(url, {'action': 'approve_replacement', 'replacement_justification': 'Repeated failure and unsafe corrosion.'})
+        self.ticket.refresh_from_db()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.ticket.status, 'Replacement Approved')
+        self.assertEqual(self.ticket.replacement_decision, 'APPROVED')
+        self.assertEqual(self.ticket.replacement_decided_by, self.officer)
+
     def test_technician_only_sees_own_work_order(self):
         order = WorkOrder.objects.create(ticket=self.ticket, technician=self.technician, assigned_by=self.officer)
         self.client.force_login(self.technician_user)
         self.assertEqual(self.client.get(reverse('core:technician_work_order', args=[order.number])).status_code, 200)
         self.client.force_login(self.requester)
         self.assertEqual(self.client.get(reverse('core:technician_work_order', args=[order.number])).status_code, 403)
+
+    def test_technician_workflow_enforces_ordered_transitions(self):
+        order = WorkOrder.objects.create(ticket=self.ticket, technician=self.technician, assigned_by=self.officer)
+        self.client.force_login(self.technician_user)
+        url = reverse('core:technician_work_order', args=[order.number])
+        self.assertEqual(self.client.post(url, {'action': 'accept'}).status_code, 302)
+        order.refresh_from_db()
+        self.assertEqual(order.status, 'Accepted')
+        self.assertEqual(self.client.post(url, {'action': 'inspect', 'findings': 'Cracked connector'}).status_code, 302)
+        order.refresh_from_db()
+        self.assertEqual(order.status, 'Inspection Ongoing')
+        self.assertIsNotNone(order.inspection_started_at)
+        response = self.client.post(url, {'action': 'complete', 'completion_summary': 'Attempted early completion'})
+        order.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(order.status, 'Inspection Ongoing')
+        self.assertContains(response, 'This action is not available')
 
     def test_superuser_has_technical_but_not_automatic_operational_access(self):
         User = get_user_model()

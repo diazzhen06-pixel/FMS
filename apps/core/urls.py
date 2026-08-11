@@ -29,6 +29,9 @@ urlpatterns = [
     path('officer/tickets/<str:ticket_number>/', views.officer_ticket_review, name='officer_ticket_review'),
     path('technician/dashboard/', views.technician_dashboard, name='technician_dashboard'),
     path('technician/work-orders/<str:work_order_number>/', views.technician_work_order, name='technician_work_order'),
+    path('work-orders/<str:work_order_number>/completion-evidence/', views.work_order_completion_evidence, name='work_order_completion_evidence'),
     path('tickets/<str:ticket_number>/messages/', views.ticket_messages, name='ticket_messages'),
+    path('tickets/<str:ticket_number>/evidence/', views.ticket_evidence, name='ticket_evidence'),
+    path('ticket-messages/<int:message_id>/attachment/', views.ticket_message_attachment, name='ticket_message_attachment'),
     path('dev/screens/', views.dev_screens, name='dev_screens'),
 ]
