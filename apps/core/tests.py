@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Department, Office
 from apps.assets.models import Asset, AssetCategory
@@ -42,6 +43,25 @@ class WorkflowRBACTests(TestCase):
         self.client.force_login(self.requester)
         self.assertEqual(self.client.get(reverse('core:officer_dashboard')).status_code, 403)
 
+    def test_protected_dashboard_redirects_anonymous_user_to_login(self):
+        response = self.client.get(reverse('core:requester_dashboard'))
+        self.assertRedirects(response, '/login/?next=/requester/dashboard/')
+
+    def test_logout_is_post_only_and_clears_authenticated_session(self):
+        self.client.force_login(self.requester)
+        self.assertEqual(self.client.get(reverse('core:logout')).status_code, 405)
+        response = self.client.post(reverse('core:logout'))
+        self.assertRedirects(response, '/login/?signed_out=1')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_expired_idle_session_is_rejected(self):
+        self.client.force_login(self.requester)
+        session = self.client.session
+        session['last_activity'] = int(timezone.now().timestamp()) - 1900
+        session.save()
+        response = self.client.get(reverse('core:requester_dashboard'))
+        self.assertRedirects(response, '/login/?expired=1')
+
     def test_requester_submission_routes_facility_ticket(self):
         self.client.force_login(self.requester)
         response = self.client.post(reverse('core:requester_report_issue'), {
@@ -61,6 +81,31 @@ class WorkflowRBACTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.ticket.status, 'Assigned')
         self.assertTrue(WorkOrder.objects.filter(ticket=self.ticket, technician=self.technician).exists())
+
+    def test_ai_triage_is_advisory_and_override_requires_reason(self):
+        self.ticket.requester_urgency = 'Critical'
+        self.ticket.operational_impact = 'Full Disruption'
+        self.ticket.safety_concern = 'Exposed wire is sparking.'
+        self.ticket.save()
+        self.client.force_login(self.officer)
+        url = reverse('core:officer_ticket_review', args=[self.ticket.ticket_number])
+        response = self.client.post(url, {
+            'action': 'review', 'category': self.ticket.category,
+            'severity': 'Low', 'priority': 'Low', 'officer_remarks': '',
+        })
+        self.ticket.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertNotEqual(self.ticket.priority, 'Low')
+        self.assertContains(response, 'Explain why the official priority differs')
+
+        response = self.client.post(url, {
+            'action': 'review', 'category': self.ticket.category,
+            'severity': 'Low', 'priority': 'Low',
+            'officer_remarks': 'The area has been isolated and power disconnected.',
+        })
+        self.ticket.refresh_from_db()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.ticket.priority, 'Low')
 
     def test_technician_only_sees_own_work_order(self):
         order = WorkOrder.objects.create(ticket=self.ticket, technician=self.technician, assigned_by=self.officer)
@@ -91,6 +136,35 @@ class WorkflowRBACTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(ticket.status, 'Awaiting Asset Verification')
         self.assertEqual(ticket.route_type, 'IT')
+
+    def test_property_custodian_can_manage_asset_qr_lifecycle(self):
+        User = get_user_model()
+        custodian = User.objects.create_user('qr-custodian', password='testpass123')
+        custodian.groups.add(Group.objects.get(name='Property Custodian'))
+        self.client.force_login(custodian)
+        label_url = reverse('core:property_asset_qr_label', args=[self.asset.pk])
+        self.assertEqual(self.client.get(label_url).status_code, 200)
+        image = self.client.get(reverse('core:property_asset_qr_image', args=[self.asset.pk]))
+        self.assertEqual(image.status_code, 200)
+        self.assertEqual(image['Content-Type'], 'image/svg+xml')
+        old_token = self.asset.qr_token
+        response = self.client.post(reverse('core:property_asset_qr_action', args=[self.asset.pk]), {'action': 'replace'})
+        self.asset.refresh_from_db()
+        self.assertRedirects(response, label_url)
+        self.assertNotEqual(self.asset.qr_token, old_token)
+        self.assertTrue(self.asset.qr_active)
+
+    def test_qr_management_is_custodian_only_and_searchable(self):
+        User = get_user_model()
+        custodian = User.objects.create_user('qr-manager', password='testpass123')
+        custodian.groups.add(Group.objects.get(name='Property Custodian'))
+        url = reverse('core:property_qr_management')
+        self.client.force_login(self.requester)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(custodian)
+        response = self.client.get(url, {'q': 'ASSET-001', 'status': 'active'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.asset.code)
 
     def test_ticket_messages_are_participant_only_and_closed_read_only(self):
         self.client.force_login(self.requester)

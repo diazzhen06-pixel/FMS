@@ -5,11 +5,15 @@
 
 {% block extrastyle %}{{ block.super }}
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/admin_fms.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/admin_fms.css' %}?v=7">
 {% endblock %}
 
 {% block branding %}
 <div class="fms-admin-brand"><span class="fms-admin-mark material-symbols-outlined">precision_manufacturing</span><span><strong>RMMC-MI</strong><small>Facility Maintenance System</small></span></div>
 {% endblock %}
 
-{% block nav-global %}<a class="fms-view-system" href="/">View system</a>{% endblock %}
+{% block usertools %}{% if has_permission %}<div id="user-tools"><div class="fms-admin-user"><span class="fms-admin-avatar">{{ request.user.username|first|upper }}</span><span class="fms-admin-user-copy"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>System administrator</small></span></div></div>{% endif %}{% endblock %}
+
+{% block nav-global %}<div class="fms-admin-actions"><a class="fms-view-system" href="/"><span class="material-symbols-outlined">dashboard</span>View system</a><button class="fms-admin-signout" type="button" onclick="openAdminSignout()" aria-label="Sign out"><span class="material-symbols-outlined">logout</span></button></div>{% endblock %}
+
+{% block footer %}{{ block.super }}<div class="admin-signout-modal" id="admin-signout-modal" role="dialog" aria-modal="true" aria-labelledby="admin-signout-title" onclick="if(event.target===this)closeAdminSignout()"><div class="admin-signout-dialog"><div class="admin-signout-icon"><span class="material-symbols-outlined">logout</span></div><h2 id="admin-signout-title">Sign out of FMS?</h2><p>Your administration session will end securely.</p><div class="admin-dialog-actions"><button type="button" class="admin-cancel" onclick="closeAdminSignout()">Cancel</button><form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button type="submit" class="admin-confirm">Yes, sign out</button></form></div></div></div><script>function openAdminSignout(){document.getElementById('admin-signout-modal').classList.add('open')}function closeAdminSignout(){document.getElementById('admin-signout-modal').classList.remove('open')}document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAdminSignout()});</script>{% endblock %}

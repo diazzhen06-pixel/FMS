@@ -38,6 +38,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'apps.core.middleware.SecureSessionMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -122,3 +123,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'accounts.CustomUser'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+LOGIN_URL = '/login/'
+SESSION_IDLE_TIMEOUT = 30 * 60
+SESSION_COOKIE_AGE = 30 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+# Provider-ready AI configuration. LOCAL uses the built-in explainable engine.
+# OLLAMA and GROQ can be connected later without changing the reporting UI.
+AI_PROVIDER = os.getenv('AI_PROVIDER', 'LOCAL').upper()
+AI_MODEL = os.getenv('AI_MODEL', '')
+OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434')
+GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')

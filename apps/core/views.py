@@ -4,8 +4,15 @@ from django.contrib.auth.models import Group
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import HttpResponse
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+import secrets
+from io import BytesIO
+import segno
 
 from apps.assets.models import Asset, AssetCategory
 from apps.audit_logs.models import AuditLog
@@ -13,16 +20,64 @@ from apps.maintenance.models import MaintenanceTicket, TicketStatusHistory
 from apps.notifications.models import Notification
 from apps.technicians.models import TechnicianProfile, WorkOrder
 from apps.messaging.models import TicketMessage
+from apps.ai_assistant.services import analyze_ticket
 
 from .forms import AssetForm, AssetVerificationForm, AssignmentForm, OfficerReviewForm, TicketForm, TicketMessageForm, WorkOrderUpdateForm
 from .rbac import ROLES, dashboard_for, role_required
 from .workflow import audit, change_ticket_status
 
 
+CLOSED_TICKET_STATUSES = ('Closed', 'Completed', 'For Requester Confirmation')
+
+
+def _ticket_dashboard_context(tickets):
+    """Build lightweight decision-support metrics without changing ticket workflows."""
+    total = tickets.count()
+    completed = tickets.filter(status__in=CLOSED_TICKET_STATUSES).count()
+    pending = tickets.exclude(status__in=CLOSED_TICKET_STATUSES + ('Rejected', 'Cancelled')).count()
+    critical = tickets.filter(Q(priority='Critical') | Q(requester_urgency='Critical')).count()
+    completion_rate = round((completed / total) * 100) if total else 0
+
+    status_groups = [
+        {'label': 'Completed', 'value': completed, 'color': '#16845b'},
+        {'label': 'In progress', 'value': pending, 'color': '#6d42dc'},
+        {'label': 'Other', 'value': max(total - completed - pending, 0), 'color': '#d7dce5'},
+    ]
+    categories = list(
+        tickets.values('category').annotate(value=Count('id')).order_by('-value')[:5]
+    )
+    max_category = max((item['value'] for item in categories), default=1)
+    for item in categories:
+        item['label'] = item['category'] or 'General'
+        item['percent'] = round(item['value'] / max_category * 100)
+
+    monthly = {}
+    for reported_at in tickets.values_list('reported_at', flat=True):
+        key = (reported_at.year, reported_at.month)
+        monthly[key] = monthly.get(key, 0) + 1
+    trend = [
+        {'label': __import__('calendar').month_abbr[key[1]], 'value': value}
+        for key, value in sorted(monthly.items())[-6:]
+    ]
+    max_trend = max((item['value'] for item in trend), default=1)
+    for item in trend:
+        item['percent'] = max(round(item['value'] / max_trend * 100), 8)
+
+    high_priority = tickets.filter(
+        Q(priority__in=('High', 'Critical')) | Q(requester_urgency__in=('High', 'Critical'))
+    ).exclude(status__in=CLOSED_TICKET_STATUSES).count()
+    return {
+        'total_count': total, 'pending_count': pending, 'completed_count': completed,
+        'critical_count': critical, 'completion_rate': completion_rate,
+        'status_groups': status_groups, 'categories': categories, 'ticket_trend': trend,
+        'high_priority_count': high_priority,
+    }
+
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(dashboard_for(request.user))
-    error = None
+    error = 'Your session expired due to inactivity. Please sign in again.' if request.GET.get('expired') else None
     if request.method == 'POST':
         identifier = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
@@ -33,6 +88,7 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user and user.is_active:
             login(request, user)
+            request.session.cycle_key()
             audit(request, 'LOGIN', user)
             next_url = request.GET.get('next')
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
@@ -42,13 +98,12 @@ def login_view(request):
     return render(request, 'login_page/code.html', {'error': error})
 
 
+@require_POST
 @login_required
 def logout_view(request):
-    if request.method == 'POST':
-        audit(request, 'LOGOUT', request.user)
-        logout(request)
-        return redirect('core:login')
-    return render(request, 'core/confirm_logout.html')
+    audit(request, 'LOGOUT', request.user)
+    logout(request)
+    return redirect('/login/?signed_out=1')
 
 
 @login_required
@@ -63,14 +118,26 @@ def system_admin_dashboard(request):
     if not (request.user.is_superuser or request.user.has_role(ROLES['SYSTEM_ADMIN'])):
         raise PermissionDenied
     User = get_user_model()
+    active_users = User.objects.filter(is_active=True).count()
+    inactive_users = User.objects.filter(is_active=False).count()
+    total_users = active_users + inactive_users
+    unassigned_users = User.objects.filter(groups=None, is_superuser=False).distinct()
+    role_counts = [{'label': group.name, 'value': group.user_set.count()} for group in Group.objects.order_by('name')]
+    max_role = max((item['value'] for item in role_counts), default=1)
+    for item in role_counts:
+        item['percent'] = round(item['value'] / max_role * 100)
+    ticket_count = MaintenanceTicket.objects.count()
+    open_tickets = MaintenanceTicket.objects.exclude(status__in=CLOSED_TICKET_STATUSES + ('Rejected', 'Cancelled')).count()
     context = {
-        'active_users': User.objects.filter(is_active=True).count(),
-        'inactive_users': User.objects.filter(is_active=False).count(),
-        'unassigned_users': User.objects.filter(groups=None, is_superuser=False).distinct(),
-        'asset_count': Asset.objects.count(),
-        'ticket_count': MaintenanceTicket.objects.count(),
+        'active_users': active_users, 'inactive_users': inactive_users,
+        'total_users': total_users, 'user_utilization': round(active_users / total_users * 100) if total_users else 0,
+        'unassigned_users': unassigned_users, 'unassigned_count': unassigned_users.count(),
+        'asset_count': Asset.objects.count(), 'maintenance_assets': Asset.objects.filter(status='Under Maintenance').count(),
+        'ticket_count': ticket_count, 'open_tickets': open_tickets,
+        'ticket_completion': round((ticket_count - open_tickets) / ticket_count * 100) if ticket_count else 0,
         'recent_audits': AuditLog.objects.select_related('user')[:10],
-        'role_counts': [(group.name, group.user_set.count()) for group in Group.objects.order_by('name')],
+        'audit_count': AuditLog.objects.count(), 'login_events': AuditLog.objects.filter(action='LOGIN').count(),
+        'role_counts': role_counts,
     }
     return render(request, 'core/system_admin_dashboard.html', context)
 
@@ -78,7 +145,9 @@ def system_admin_dashboard(request):
 @role_required(ROLES['REQUESTER'])
 def requester_dashboard(request):
     tickets = MaintenanceTicket.objects.filter(requester=request.user).select_related('asset').order_by('-reported_at')
-    return render(request, 'core/dashboard.html', {'title': 'Requester Dashboard', 'tickets': tickets, 'mode': 'requester'})
+    context = {'title': 'Requester Dashboard', 'tickets': tickets, 'mode': 'requester'}
+    context.update(_ticket_dashboard_context(tickets))
+    return render(request, 'core/dashboard.html', context)
 
 
 @login_required
@@ -111,7 +180,7 @@ def requester_report_issue(request, token=None):
                 Notification.objects.create(user=recipient, message=f'New ticket {ticket.ticket_number}: {ticket.status}.', url=notification_url)
             audit(request, 'TICKET_SUBMITTED', ticket)
         return redirect('core:requester_ticket_details', ticket_number=ticket.ticket_number)
-    return render(request, 'core/form_page.html', {'title': 'Report a Maintenance Concern', 'form': form, 'submit_label': 'Submit Ticket'})
+    return render(request, 'core/report_issue_assisted.html', {'title': 'Report a Maintenance Concern', 'form': form, 'submit_label': 'Review and Submit Ticket'})
 
 
 @role_required(ROLES['REQUESTER'])
@@ -151,7 +220,29 @@ def requester_ticket_details(request, ticket_number):
 @role_required(ROLES['PROPERTY_CUSTODIAN'])
 def property_dashboard(request):
     awaiting = MaintenanceTicket.objects.filter(status='Awaiting Asset Verification').select_related('requester', 'issue_category')
-    return render(request, 'core/dashboard.html', {'title': 'Property Custodian Dashboard', 'assets': Asset.objects.all(), 'awaiting_verification': awaiting, 'mode': 'property'})
+    assets = Asset.objects.all()
+    asset_status = list(assets.values('status').annotate(value=Count('id')).order_by('-value'))
+    asset_conditions = list(assets.values('condition').annotate(value=Count('id')).order_by('-value'))
+    condition_colors = {'Good': '#16845b', 'Fair': '#377fc0', 'Poor': '#d79a22', 'Critical': '#ba1a1a'}
+    for item in asset_conditions:
+        item['label'] = item['condition'] or 'Unknown'
+        item['color'] = condition_colors.get(item['condition'], '#9aa3b2')
+    asset_locations = list(assets.values('building').annotate(value=Count('id')).order_by('-value')[:5])
+    max_location = max((item['value'] for item in asset_locations), default=1)
+    for item in asset_locations:
+        item['label'] = item['building'] or 'Unassigned location'
+        item['percent'] = round(item['value'] / max_location * 100)
+    asset_total = assets.count()
+    context = {
+        'title': 'Property Custodian Dashboard', 'assets': assets,
+        'awaiting_verification': awaiting, 'mode': 'property', 'asset_status': asset_status,
+        'asset_conditions': asset_conditions, 'asset_locations': asset_locations,
+        'asset_total': asset_total, 'active_assets': assets.filter(status='Active').count(),
+        'maintenance_assets': assets.filter(status='Under Maintenance').count(),
+        'critical_assets': assets.filter(condition='Critical').count(),
+        'asset_health': round(assets.filter(condition__in=('Good', 'Fair')).count() / asset_total * 100) if asset_total else 0,
+    }
+    return render(request, 'core/dashboard.html', context)
 
 
 @role_required(ROLES['PROPERTY_CUSTODIAN'])
@@ -162,6 +253,68 @@ def property_asset_management(request):
         audit(request, 'ASSET_REGISTERED', asset)
         return redirect('core:property_asset_management')
     return render(request, 'core/asset_management.html', {'assets': Asset.objects.select_related('category'), 'form': form})
+
+
+@role_required(ROLES['PROPERTY_CUSTODIAN'])
+def property_qr_management(request):
+    assets = Asset.objects.select_related('category', 'responsible_office').order_by('code')
+    query = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+    if query:
+        assets = assets.filter(
+            Q(code__icontains=query) | Q(name__icontains=query) |
+            Q(building__icontains=query) | Q(room__icontains=query)
+        )
+    if status == 'active':
+        assets = assets.filter(qr_active=True)
+    elif status == 'inactive':
+        assets = assets.filter(qr_active=False)
+    all_assets = Asset.objects.all()
+    context = {
+        'assets': assets, 'query': query, 'status_filter': status,
+        'qr_total': all_assets.count(), 'qr_active_count': all_assets.filter(qr_active=True).count(),
+        'qr_inactive_count': all_assets.filter(qr_active=False).count(),
+        'qr_attention_count': all_assets.filter(Q(qr_active=False) | Q(qr_token='')).count(),
+    }
+    return render(request, 'core/qr_management.html', context)
+
+
+@role_required(ROLES['PROPERTY_CUSTODIAN'])
+def property_asset_qr_label(request, asset_id):
+    asset = get_object_or_404(Asset.objects.select_related('category', 'responsible_office'), pk=asset_id)
+    scan_url = request.build_absolute_uri(reverse('core:requester_qr_asset', args=[asset.qr_token]))
+    return render(request, 'core/asset_qr_label.html', {'asset': asset, 'scan_url': scan_url})
+
+
+@role_required(ROLES['PROPERTY_CUSTODIAN'])
+def property_asset_qr_image(request, asset_id):
+    asset = get_object_or_404(Asset, pk=asset_id)
+    scan_url = request.build_absolute_uri(reverse('core:requester_qr_asset', args=[asset.qr_token]))
+    qr = segno.make(scan_url, error='h')
+    output = BytesIO()
+    qr.save(output, kind='svg', scale=7, border=2, dark='#131b2e')
+    return HttpResponse(output.getvalue(), content_type='image/svg+xml')
+
+
+@require_POST
+@role_required(ROLES['PROPERTY_CUSTODIAN'])
+def property_asset_qr_action(request, asset_id):
+    asset = get_object_or_404(Asset, pk=asset_id)
+    action = request.POST.get('action')
+    if action == 'deactivate':
+        asset.qr_active = False
+        audit(request, 'ASSET_QR_DEACTIVATED', asset)
+    elif action == 'activate':
+        asset.qr_active = True
+        audit(request, 'ASSET_QR_ACTIVATED', asset)
+    elif action == 'replace':
+        asset.qr_token = secrets.token_urlsafe(32)
+        asset.qr_active = True
+        audit(request, 'ASSET_QR_REPLACED', asset)
+    else:
+        raise PermissionDenied('Unsupported QR management action.')
+    asset.save(update_fields=['qr_token', 'qr_active', 'updated_at'])
+    return redirect('core:property_asset_qr_label', asset_id=asset.pk)
 
 
 @role_required(ROLES['PROPERTY_CUSTODIAN'])
@@ -210,7 +363,21 @@ def officer_dashboard(request):
     tickets = MaintenanceTicket.objects.select_related('asset', 'requester').order_by('-reported_at')
     if route:
         tickets = tickets.filter(route_type=route)
-    return render(request, 'core/ticket_list.html', {'title': 'Officer Ticket Queue', 'tickets': tickets, 'officer': True})
+    context = {'title': 'Officer Ticket Queue', 'tickets': tickets, 'officer': True, 'dashboard_mode': True}
+    context.update(_ticket_dashboard_context(tickets))
+    priorities = []
+    priority_colors = {'Critical': '#ba1a1a', 'High': '#d56b1f', 'Medium': '#d79a22', 'Low': '#377fc0', 'Pending review': '#9aa3b2'}
+    for label in ('Critical', 'High', 'Medium', 'Low'):
+        priorities.append({'label': label, 'value': tickets.filter(priority=label).count(), 'color': priority_colors[label]})
+    pending_priority = tickets.filter(Q(priority='') | Q(priority__isnull=True)).count()
+    if pending_priority:
+        priorities.append({'label': 'Pending review', 'value': pending_priority, 'color': priority_colors['Pending review']})
+    max_priority = max((item['value'] for item in priorities), default=1)
+    for item in priorities:
+        item['percent'] = round(item['value'] / max_priority * 100) if max_priority else 0
+    context['priorities'] = priorities
+    context['priority_review_count'] = pending_priority
+    return render(request, 'core/ticket_list.html', context)
 
 
 @role_required(ROLES['MAINTENANCE_OFFICER'], ROLES['MIS_ADMINISTRATOR'])
@@ -222,11 +389,22 @@ def officer_ticket_review(request, ticket_number):
     review_form = OfficerReviewForm(request.POST or None, instance=ticket)
     assignment_form = AssignmentForm(request.POST or None, route_type=ticket.route_type)
     priority_score = ticket.priority_suggestion()
+    ai_analysis = analyze_ticket(ticket)
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'review' and review_form.is_valid():
-            review_form.save()
-            change_ticket_status(request, ticket, 'Under Review', ticket.officer_remarks)
+            selected_priority = review_form.cleaned_data.get('priority')
+            remarks = review_form.cleaned_data.get('officer_remarks', '').strip()
+            if selected_priority and selected_priority != ai_analysis['priority'] and not remarks:
+                review_form.add_error('officer_remarks', 'Explain why the official priority differs from the AI-assisted recommendation.')
+            else:
+                review_form.save()
+                audit(request, 'AI_TRIAGE_REVIEWED', ticket, {
+                    'recommended_priority': ai_analysis['priority'], 'confidence': ai_analysis['confidence'],
+                    'official_priority': selected_priority, 'overridden': selected_priority != ai_analysis['priority'],
+                })
+                change_ticket_status(request, ticket, 'Under Review', ticket.officer_remarks)
+                return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
         elif action == 'assign' and assignment_form.is_valid():
             technician = assignment_form.cleaned_data['technician']
             work_order, _ = WorkOrder.objects.update_or_create(ticket=ticket, defaults={'technician': technician, 'assigned_by': request.user, 'status': 'Assigned'})
@@ -237,15 +415,31 @@ def officer_ticket_review(request, ticket_number):
             change_ticket_status(request, ticket, 'Rejected', request.POST.get('remarks', 'Rejected by reviewing officer.'))
         elif action == 'approve_completion' and ticket.status == 'Completed':
             change_ticket_status(request, ticket, 'For Requester Confirmation', 'Completion approved by authorized officer.')
-        return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
-    return render(request, 'core/officer_review.html', {'ticket': ticket, 'review_form': review_form, 'assignment_form': assignment_form, 'priority_score': priority_score})
+        if action != 'review':
+            return redirect('core:officer_ticket_review', ticket_number=ticket.ticket_number)
+    return render(request, 'core/officer_review.html', {'ticket': ticket, 'review_form': review_form, 'assignment_form': assignment_form, 'priority_score': priority_score, 'ai_analysis': ai_analysis})
 
 
 @role_required(ROLES['FACILITY_TECHNICIAN'], ROLES['MIS_TECHNICIAN'])
 def technician_dashboard(request):
     profile = get_object_or_404(TechnicianProfile, user=request.user)
     work_orders = profile.work_orders.filter(ticket__route_type=profile.technician_type).select_related('ticket', 'ticket__asset')
-    return render(request, 'core/workorder_list.html', {'work_orders': work_orders})
+    total = work_orders.count()
+    completed = work_orders.filter(status='Completed').count()
+    active = work_orders.filter(status__in=('Accepted', 'Inspection Ongoing', 'Repair Ongoing', 'Waiting for Materials')).count()
+    new = work_orders.filter(status='Assigned').count()
+    blocked = work_orders.filter(status__in=('Waiting for Materials', 'Returned', 'Rejected')).count()
+    status_breakdown = list(work_orders.values('status').annotate(value=Count('id')).order_by('-value'))
+    max_status = max((item['value'] for item in status_breakdown), default=1)
+    for item in status_breakdown:
+        item['label'] = item['status']
+        item['percent'] = round(item['value'] / max_status * 100)
+    return render(request, 'core/workorder_list.html', {
+        'work_orders': work_orders, 'total_count': total, 'completed_count': completed,
+        'active_count': active, 'new_count': new, 'blocked_count': blocked,
+        'completion_rate': round(completed / total * 100) if total else 0,
+        'status_breakdown': status_breakdown,
+    })
 
 
 @role_required(ROLES['FACILITY_TECHNICIAN'], ROLES['MIS_TECHNICIAN'])
@@ -309,6 +503,7 @@ def ticket_messages(request, ticket_number):
     return render(request, 'core/ticket_messages.html', {'ticket': ticket, 'messages': ticket.messages.select_related('sender'), 'form': form, 'read_only': read_only})
 
 
+@login_required
 def dev_screens(request):
     return render(request, 'core/dev_screens.html', {'screens': []})
 

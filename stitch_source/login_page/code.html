@@ -110,22 +110,36 @@
         .login-card-shadow {
             box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.05);
         }
-        .mesh-gradient {
+    .mesh-gradient {
             background-color: #f8f9ff;
             background-image: 
                 radial-gradient(at 0% 0%, hsla(220,100%,95%,1) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, hsla(220,100%,90%,1) 0px, transparent 50%);
         }
+        .login-shell { height: min(510px, calc(100vh - 40px)); max-width: 850px; }
+        .login-visual { padding: 24px; }
+        .login-visual h2 { font-size: 27px; line-height: 34px; }
+        .login-visual p { font-size: 13px; line-height: 20px; }
+        .login-form-panel { padding: 28px 42px; }
+        .login-form-panel>div:first-child { margin-bottom: 24px; }
+        .login-form-panel input { padding-top: 8px; padding-bottom: 8px; font-size: 13px; }
+        .login-form-panel form { gap: 12px; }
+        .login-form-panel h1 { font-size: 20px; }
+        .login-form-panel h3 { font-size: 16px; line-height: 21px; }
+        .login-form-panel label { font-size: 10px; }
+        .login-form-panel .login-submit { padding-top: 9px; padding-bottom: 9px; font-size: 13px; }
+        @media (max-width: 1023px) { .login-shell { max-width: 400px; height: auto; min-height: 470px; } .login-form-panel { padding: 30px; } }
+        @media (max-width: 520px) { .login-shell { min-height: auto; } .login-form-panel { padding: 28px 22px; } }
     </style>
 </head>
 <body class="bg-background text-on-background font-body-md overflow-hidden min-h-screen">
 <main class="flex min-h-screen w-full items-center justify-center mesh-gradient px-md">
 <!-- Split Screen Container -->
-<div class="flex w-full max-w-[1100px] bg-surface-container-lowest rounded-xl overflow-hidden border border-outline-variant login-card-shadow h-[700px]">
+<div class="login-shell flex w-full bg-surface-container-lowest rounded-xl overflow-hidden border border-outline-variant login-card-shadow">
 <!-- Left Side: Visual/Context (Hidden on mobile) -->
-<div class="hidden lg:flex w-1/2 relative bg-primary-container items-end p-xl overflow-hidden">
+<div class="login-visual hidden lg:flex w-1/2 relative bg-primary-container items-end overflow-hidden">
 <div class="absolute inset-0 opacity-40 mix-blend-overlay">
-<div class="w-full h-full" data-alt="A clean, cinematic photograph of a high-tech facility control room with large monitoring screens and server racks. The lighting is cool-toned blue and professional white, emphasizing a state-of-the-art maintenance ecosystem. The composition is wide-angle and architectural, conveying industrial efficiency and technological precision in a corporate modern style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDBm0D6KtMshqCUHDwOzriilGeeDYxHCDavbYRicYXRYGQGbM0aQuPlwewxtAWVhleX4b9ozCuUyq-FXCUIgXJL8vQusx1_IIEnswLKld9e1vRn9gncnneyIKksv1jaUUKl2cKKXnu9xnG1L7RjO7dUpQ1vwG2tinHDHM7YMxhkbQprM0fkX42YJWB2xq1GoRR0wQwcKSnZi36c1Gq7y1t52Hxe2HgwDpmDc_r_VQaVlxCdHdnamOmZYw')"></div>
+<div class="w-full h-full" data-alt="A clean, cinematic photograph of a high-tech facility control room." style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuDBm0D6KtMshqCUHDwOzriilGeeDYxHCDavbYRicYXRYGQGbM0aQuPlwewxtAWVhleX4b9ozCuUyq-FXCUIgXJL8vQusx1_IIEnswLKld9e1vRn9gncnneyIKksv1jaUUKl2cKKXnu9xnG1L7RjO7dUpQ1vwG2tinHDHM7YMxhkbQprM0fkX42YJWB2xq1GoRR0wQwcKSnZi36c1Gq7y1t52Hxe2HgwDpmDc_r_VQaVlxCdHdnamOmZYw');background-size:cover;background-position:center;background-repeat:no-repeat"></div>
 </div>
 <!-- AI Overlay Badge -->
 <div class="absolute top-lg left-lg bg-secondary/10 border border-secondary/20 p-md rounded-lg backdrop-blur-md">
@@ -142,7 +156,7 @@
 </div>
 </div>
 <!-- Right Side: Login Form -->
-<div class="w-full lg:w-1/2 flex flex-col justify-center p-xl lg:px-[64px]">
+<div class="login-form-panel w-full lg:w-1/2 flex flex-col justify-center">
 <div class="mb-xl text-center lg:text-left">
 <div class="flex items-center justify-center lg:justify-start gap-sm mb-md">
 <div class="w-10 h-10 bg-primary flex items-center justify-center rounded-lg">
@@ -158,6 +172,7 @@
 {{ error }}
 </div>
 {% endif %}
+{% if request.GET.signed_out %}<div class="mb-lg rounded-lg border border-green-200 bg-green-50 px-md py-[12px] text-sm text-green-800" role="status">You have been signed out securely.</div>{% endif %}
 <form class="space-y-lg" method="post">
 {% csrf_token %}
 <!-- Username Field -->
@@ -184,7 +199,7 @@
 </div>
 <!-- Actions -->
 <div class="pt-sm">
-<button class="w-full bg-primary hover:bg-on-surface text-white py-md rounded-lg font-headline-sm flex items-center justify-center gap-sm transition-all active:scale-[0.98] login-card-shadow" type="submit">
+<button class="login-submit w-full bg-primary hover:bg-on-surface text-white rounded-lg font-headline-sm flex items-center justify-center gap-sm transition-all active:scale-[0.98] login-card-shadow" type="submit">
 <span>Login to Dashboard</span>
 <span class="material-symbols-outlined">arrow_forward</span>
 </button>

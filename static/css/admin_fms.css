@@ -44,13 +44,14 @@ html[data-theme="dark"] {
 }
 
 html, body { font-family: Inter, Arial, sans-serif; background: var(--surface); color: var(--text); }
-#header { min-height: 72px; padding: 0 28px; display: flex; align-items: center; box-shadow: 0 1px 0 rgba(255,255,255,.1); }
+#header { min-height: 58px; padding: 0 22px; display: flex; align-items: center; gap: 12px; flex-wrap:nowrap; background:#131b2e; border-bottom: 1px solid #26324a; box-shadow:0 2px 8px rgba(10,20,38,.12); }
 #branding { flex: 1; }
 .fms-admin-brand { display: flex; align-items: center; gap: 12px; color: #fff; }
 .fms-admin-brand strong { display: block; font-size: 17px; letter-spacing: -.02em; }
 .fms-admin-brand small { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #d4dcf2; }
-.fms-admin-mark { display: grid !important; place-items: center; width: 42px; height: 42px; border-radius: 8px; background: #fff; color: #131b2e; }
-.fms-view-system { color: #fff !important; text-decoration: none; border: 1px solid rgba(255,255,255,.55); padding: 8px 12px; border-radius: 6px; font-weight: 700; }
+.fms-admin-mark { display: grid !important; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: #fff; color: #131b2e; font-size:20px; }
+#user-tools{padding:0;margin:0 2px 0 auto;text-transform:none;letter-spacing:0;flex:0 1 auto;min-width:0}.fms-admin-user{display:flex;align-items:center;gap:8px;color:#fff;text-align:left;min-width:0}.fms-admin-user-copy{display:flex;flex-direction:column;min-width:0;max-width:150px}.fms-admin-user strong{font-size:10px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fms-admin-user small{color:#aebbd2;font-size:8px;line-height:11px}.fms-admin-avatar{width:28px;height:28px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:#dce5fa;color:#15213a;font-size:10px;font-weight:800}.fms-admin-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}.fms-view-system { display:flex;align-items:center;gap:5px;color:#fff !important;text-decoration:none;border:1px solid #536079;padding:6px 9px;border-radius:6px;font-size:10px;font-weight:700;background:transparent}.fms-view-system:hover{background:#202c44}.fms-view-system .material-symbols-outlined{font-size:15px}.fms-admin-signout{width:30px;height:30px;padding:0;border:1px solid #536079;border-radius:6px;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}.fms-admin-signout:hover{background:#7f2525;border-color:#7f2525}.fms-admin-signout .material-symbols-outlined{font-size:16px}
+.admin-signout-modal{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:20px;background:rgba(5,13,28,.52);backdrop-filter:blur(3px)}.admin-signout-modal.open{display:grid}.admin-signout-dialog{width:min(370px,100%);padding:22px;background:#fff;border:1px solid #dfe5ee;border-radius:15px;box-shadow:0 25px 75px rgba(6,15,31,.3);color:#0b1c30}.admin-signout-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#ffebe9;color:#ba1a1a;margin-bottom:14px}.admin-signout-dialog h2{margin:0 0 6px!important;padding:0!important;background:none!important;color:#0b1c30!important;font-size:17px!important}.admin-signout-dialog p{margin:0 0 18px;color:#596579;font-size:12px}.admin-dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}.admin-dialog-actions form{margin:0}.admin-dialog-actions button{border:0;border-radius:7px;padding:8px 12px;font:700 11px Inter;cursor:pointer}.admin-cancel{background:#edf0f5;color:#17233a}.admin-confirm{background:#131b2e;color:#fff}
 .breadcrumbs { padding: 13px 28px; }
 .main > .content { padding: 28px; }
 #content { max-width: 1400px; }
@@ -72,7 +73,9 @@ html, body { font-family: Inter, Arial, sans-serif; background: var(--surface); 
 #changelist-filter li.selected a { color: #0b1c30 !important; font-weight: 800; }
 .quiet, .help, .helptext, p.help { color: #4e5b70 !important; }
 input, textarea, select, .vTextField { border: 1px solid var(--line) !important; border-radius: 6px !important; padding: 9px !important; background: var(--surface-low) !important; color: #0b1c30 !important; }
+select:not([multiple]){height:38px!important;min-height:38px!important;line-height:20px!important;padding:7px 34px 7px 10px!important;color:#0b1c30!important;background-color:var(--surface-low)!important;font:500 13px/20px Inter,Arial,sans-serif!important;vertical-align:middle!important}select:not([multiple]) option{color:#0b1c30;background:#fff;font-size:13px;line-height:20px}select[multiple]{min-height:130px;line-height:20px!important;padding:6px!important}.actions select{height:34px!important;min-height:34px!important;padding-top:5px!important;padding-bottom:5px!important}#changelist-filter select{width:100%}
 input:focus, textarea:focus, select:focus { border-color: var(--secondary) !important; box-shadow: 0 0 0 3px rgba(113,42,226,.12); }
+.related-widget-wrapper{display:flex;align-items:center;gap:7px;max-width:100%}.related-widget-wrapper select{min-width:220px}.related-widget-wrapper-link{width:28px;height:28px;flex:0 0 28px;display:grid!important;place-items:center;border:1px solid #d7dce5;border-radius:6px;background:#fff;opacity:.75}.related-widget-wrapper-link:hover{opacity:1;background:#f2f4f8}.related-widget-wrapper-link img{width:13px;height:13px}.related-widget-wrapper .add-related,.related-widget-wrapper .delete-related,.related-widget-wrapper .view-related{display:none!important}
 .button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 6px; padding: 10px 15px; font-weight: 700; color: #fff; }
 .submit-row { border: 1px solid var(--line); border-radius: 9px; background: #fff; }
 .selector { width: 100%; }
@@ -82,7 +85,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--secondary) !impo
 
 @media (max-width: 767px) {
   #header { padding: 10px 16px; height: auto; align-items: flex-start; }
-  .fms-admin-brand small, .fms-view-system { display: none; }
+  .fms-admin-brand small, .fms-view-system span, .fms-admin-user small { display: none; }
   .main > .content { padding: 18px; }
   .breadcrumbs { padding: 10px 16px; }
 }
+@media (max-width:900px){.fms-admin-user-copy{display:none}.fms-view-system{font-size:0}.fms-view-system .material-symbols-outlined{font-size:16px}.fms-admin-brand small{display:none}}
