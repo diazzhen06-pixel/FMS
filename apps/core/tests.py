@@ -239,6 +239,30 @@ class WorkflowRBACTests(TestCase):
         self.client.force_login(self.requester)
         self.assertEqual(self.client.post(url, {'text': 'New message'}).status_code, 403)
 
+    def test_requester_ticket_has_docked_conversation_and_can_send(self):
+        self.client.force_login(self.requester)
+        url = reverse('core:requester_ticket_details', args=[self.ticket.ticket_number])
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'ticket-chat-launcher')
+        self.assertContains(response, 'Open full conversation')
+
+        response = self.client.post(url, {
+            'action': 'send_message',
+            'text': 'Is there an update on this repair?',
+        })
+        self.assertRedirects(
+            response,
+            f'{url}?chat=open#ticket-chat',
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(TicketMessage.objects.filter(
+            ticket=self.ticket,
+            sender=self.requester,
+            text='Is there an update on this repair?',
+        ).exists())
+
     def test_officers_and_technicians_cannot_cross_facility_it_routes(self):
         it_ticket = MaintenanceTicket.objects.create(
             requester=self.requester, asset=self.asset, issue_category=self.it_issue_category,

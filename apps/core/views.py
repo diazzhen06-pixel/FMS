@@ -244,14 +244,40 @@ def requester_ticket_details(request, ticket_number):
     ticket = get_object_or_404(MaintenanceTicket.objects.select_related('asset', 'requester'), ticket_number=ticket_number)
     if not _can_view_ticket(request.user, ticket):
         raise PermissionDenied
-    if request.method == 'POST' and ticket.requester_id == request.user.id and ticket.status == 'For Requester Confirmation':
+    read_only_chat = ticket.status in {'Closed', 'Rejected', 'Cancelled'}
+    is_message_post = request.method == 'POST' and request.POST.get('action') == 'send_message'
+    message_form = TicketMessageForm(
+        request.POST if is_message_post else None,
+        request.FILES if is_message_post else None,
+    )
+    chat_open = request.GET.get('chat') == 'open' or is_message_post
+    if is_message_post:
+        if not _can_message_ticket(request.user, ticket):
+            raise PermissionDenied
+        if read_only_chat:
+            raise PermissionDenied('Closed ticket conversations are read-only.')
+        if message_form.is_valid():
+            message = message_form.save(commit=False)
+            message.ticket = ticket
+            message.sender = request.user
+            message.save()
+            audit(request, 'TICKET_MESSAGE_SENT', message)
+            detail_url = reverse('core:requester_ticket_details', args=[ticket.ticket_number])
+            return redirect(f'{detail_url}?chat=open#ticket-chat')
+    elif request.method == 'POST' and ticket.requester_id == request.user.id and ticket.status == 'For Requester Confirmation':
         resolution = request.POST.get('resolution')
         if resolution == 'resolved':
             change_ticket_status(request, ticket, 'Closed', 'Requester confirmed resolution.')
         elif resolution == 'unresolved':
             change_ticket_status(request, ticket, 'Reopened', request.POST.get('remarks', 'Requester reported unresolved work.'))
         return redirect('core:requester_ticket_details', ticket_number=ticket.ticket_number)
-    return render(request, 'core/ticket_detail.html', {'ticket': ticket})
+    return render(request, 'core/ticket_detail.html', {
+        'ticket': ticket,
+        'chat_messages': ticket.messages.select_related('sender'),
+        'message_form': message_form,
+        'chat_read_only': read_only_chat,
+        'chat_open': chat_open,
+    })
 
 
 @role_required(ROLES['PROPERTY_CUSTODIAN'])

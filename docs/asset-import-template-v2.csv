@@ -1,0 +1,3 @@
+code,name,category,category_route_type,category_description,description,department,responsible_office,responsible_office_department,office_type,building,floor,room,brand,model,serial_number,acquisition_date,installation_date,expected_service_life_years,warranty_expiration,condition,status,criticality
+FAC-AC-001,Room 201 Air Conditioner,Air-Conditioning and Ventilation,FACILITY,Cooling and ventilation equipment,,Academic Affairs,Maintenance Office,General Services and Maintenance,FACILITY,Main Building,Second Floor,Room 201,,,,,,10,,Good,Active,High
+IT-PC-001,Registrar Desktop Computer,Computer and Laptop,IT,Desktop and laptop computers,,Administration,MIS Office,Management Information Systems,IT,Main Building,Ground Floor,Registrar Office,,,,,,5,,Good,Active,Medium

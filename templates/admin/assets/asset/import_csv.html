@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; <a href="{{ changelist_url }}">Assets</a>
+  &rsaquo; Import CSV
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div class="module aligned">
+    <h2>CSV requirements</h2>
+    <p>Required columns: <strong>code</strong>, <strong>name</strong>, <strong>category</strong>, and <strong>category_route_type</strong>.</p>
+    <p>Route type must be <code>FACILITY</code> or <code>IT</code>. Dates must use <code>YYYY-MM-DD</code>.</p>
+    <p><code>department</code> is the asset's using/owning department. <code>responsible_office_department</code> is the department containing the maintenance office.</p>
+    <p>Missing departments, offices, and categories are created automatically. A new office requires <code>responsible_office_department</code>.</p>
+    <p>An existing asset with the same code is updated. QR tokens are never replaced by the import.</p>
+    <p><a class="button" href="{{ template_url }}">Download CSV template</a></p>
+  </div>
+
+  {% if import_errors %}
+  <div class="module">
+    <h2>Nothing was imported</h2>
+    <p>Correct these errors and upload again. The import is all-or-nothing.</p>
+    <ul class="errorlist">
+      {% for error in import_errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <fieldset class="module aligned">
+      <div class="form-row">
+        {{ form.csv_file.errors }}
+        {{ form.csv_file.label_tag }}
+        {{ form.csv_file }}
+        <div class="help">{{ form.csv_file.help_text }}</div>
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" value="Validate and import" class="default">
+      <a href="{{ changelist_url }}" class="closelink">Cancel</a>
+    </div>
+  </form>
+
+  <div class="module">
+    <h2>Supported columns</h2>
+    <p><code>{{ all_columns|join:", " }}</code></p>
+    <p>Blank optional values default to condition = Good, status = Active, criticality = Medium, and office_type = the category route.</p>
+  </div>
+</div>
+{% endblock %}
